@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="工程造价复习资料，涵盖按章知识卡、原图查阅、易错点审计和自测。">
+  <title>马韶涵 &amp; 刘俊飞 · 工程估价备考赛</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="study-data.js" defer></script>
+  <script src="exercises.js" defer></script>
+  <script src="teacher-original.js" defer></script>
+  <script src="sound.js" defer></script>
+  <script src="buddies.js" defer></script>
+  <script src="mastery.js" defer></script>
+  <script src="pages-mock.js" defer></script>
+  <script src="pages-backup.js" defer></script>
+  <script src="pages-api.js" defer></script>
+  <script src="race.js" defer></script>
+  <script src="focus.js" defer></script>
+  <script src="mock.js" defer></script>
+  <script src="transfer.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main" hidden>跳到复习内容</a>
+  <p id="load-status" class="load-status" role="status">正在载入备考赛…</p>
+  <div class="workspace" hidden>
+    <aside class="sidebar" aria-label="网站导航">
+      <a class="brand" href="#race"><span class="brand-mark" aria-hidden="true">✓</span><span>一起学 <small>马韶涵 &amp; 刘俊飞</small></span></a>
+      <nav class="site-nav" aria-label="复习功能">
+        <a class="nav-item" href="#race"><span aria-hidden="true">⌂</span>学习桌</a>
+        <a class="nav-item" href="#mastery"><span aria-hidden="true">✓</span>掌握清单</a>
+        <a class="nav-item" href="#exercises"><span aria-hidden="true">✎</span>教师习题</a>
+        <a class="nav-item" href="#mock"><span aria-hidden="true">▤</span>模拟卷</a>
+        <details class="nav-more"><summary class="nav-item"><span aria-hidden="true">＋</span>资料</summary>
+          <div class="nav-more-links">
+            <a class="nav-item" href="#study">知识卡</a>
+            <a class="nav-item" href="#quiz">章内自测</a>
+            <a class="nav-item" href="#audit">资料审计</a>
+            <a class="nav-item" href="#sources">原图索引</a>
+            <a class="nav-item" href="#transfer">数据迁移</a>
+          </div>
+        </details>
+      </nav>
+      <nav class="sidebar-chapters" aria-label="知识卡章节">
+        <p class="nav-label chapter-label">章节目录</p>
+        <div id="chapter-nav"></div>
+      </nav>
+      <div class="progress-card">
+        <div><strong>知识卡熟悉度</strong><span id="progress-text"></span></div>
+        <progress id="progress" value="0" max="1" aria-label="知识卡熟悉度"></progress>
+        <small>按所选姓名保存在当前浏览器</small>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div class="topbar">
+        <div class="crumb"><strong id="current-page">学习桌</strong></div>
+        <div class="search" role="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索知识卡、习题或原图" aria-label="搜索知识卡、习题或原图"><button id="search-clear" class="search-clear" type="button" aria-label="清除搜索" hidden>×</button><kbd aria-hidden="true">/</kbd></div>
+        <div class="topbar-actions"><span id="sound-slot"></span><form class="player-menu" data-pages-logout><span><strong id="player-label"></strong><small id="score-label"></small></span><button class="button" type="submit">换人</button></form></div>
+      </div>
+      <div class="main-inner">
+        <section class="hero" id="hero">
+          <div class="hero-copy">
+            <h1>背诵与理解</h1>
+            <p class="hero-desc" id="study-summary"></p>
+            <div class="hero-actions"><a class="primary" href="#exercises">练教师习题</a><a class="hero-secondary" href="#quiz">开始自测</a></div>
+          </div>
+        </section>
+        <section id="content" aria-label="当前资料"></section>
+        <p id="sync-status" class="sync-status" role="status" hidden></p>
+        <footer>工程造价复习资料 · 依据「背诵理解」截图、教师课件与习题 PPT 整理 <a href="#transfer">备份学习记录</a> · 公开版，进度保存在当前浏览器</footer>
+      </div>
+    </main>
+  </div>
+  <dialog id="image-dialog" aria-labelledby="image-title">
+    <div class="dialog-top"><div><strong id="image-title"></strong><p id="image-topic"></p></div><div class="dialog-controls"><button id="image-zoom" class="button" type="button" aria-pressed="false">原始大小</button><button id="image-close" class="button" type="button" autofocus>关闭</button></div></div>
+    <div class="image-stage" tabindex="0" role="region" aria-label="原图预览"><img id="full-image" alt=""></div>
+    <div class="dialog-actions"><button id="image-prev" class="button" type="button">上一张</button><a id="image-original" target="_blank" rel="noopener">单独打开原图</a><button id="image-next" class="button" type="button">下一张</button></div>
+  </dialog>
+</body>
+</html>

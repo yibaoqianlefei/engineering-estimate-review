@@ -1,0 +1,3638 @@
+{
+  "deck": "工程估价A-习题.pptx",
+  "sha256": "cd8eb04375536e820071a4470fa6790a71970fbf79e272c5a948b3d7ff3608a1",
+  "items": {
+    "capacity": {
+      "pages": [
+        1
+      ],
+      "question": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "  例："
+            },
+            {
+              "text": "2004"
+            },
+            {
+              "text": "年在某地兴建一座"
+            },
+            {
+              "text": "30"
+            },
+            {
+              "text": "万吨合成氨的化肥厂，总投资为"
+            },
+            {
+              "text": "28000"
+            },
+            {
+              "text": "万元，假如"
+            },
+            {
+              "text": "2014"
+            },
+            {
+              "text": "年在该地开工兴建"
+            },
+            {
+              "text": "45"
+            },
+            {
+              "text": "万吨合成氨的工厂，合成氨的生产能力指数为"
+            },
+            {
+              "text": "0.81"
+            },
+            {
+              "text": "，则所需的静态投资为多少？（假定从"
+            },
+            {
+              "text": "1998"
+            },
+            {
+              "text": "年至"
+            },
+            {
+              "text": "2008"
+            },
+            {
+              "text": "年每年平均工程造价指数为"
+            },
+            {
+              "text": "1.20"
+            },
+            {
+              "text": "）？"
+            }
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "image",
+          "url": "materials/teacher-exercises/image1.png"
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "=28000 ×"
+            },
+            {
+              "text": "（"
+            },
+            {
+              "text": "45/30"
+            },
+            {
+              "text": "）"
+            },
+            {
+              "text": "0.81 ",
+              "position": "sup"
+            },
+            {
+              "text": "×"
+            },
+            {
+              "text": "（"
+            },
+            {
+              "text": "1.20"
+            },
+            {
+              "text": "）"
+            },
+            {
+              "text": "10",
+              "position": "sup"
+            }
+          ]
+        }
+      ],
+      "solutionKind": "answer"
+    },
+    "indicator": {
+      "pages": [
+        2
+      ],
+      "question": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "概算指标法"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "例题"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "某市一栋普通办公楼为框架结构"
+            },
+            {
+              "text": "2700m"
+            },
+            {
+              "text": "2",
+              "position": "sup"
+            },
+            {
+              "text": "，建筑工程人材机费用之和为"
+            },
+            {
+              "text": "378"
+            },
+            {
+              "text": "元"
+            },
+            {
+              "text": "/ m"
+            },
+            {
+              "text": "2",
+              "position": "sup"
+            },
+            {
+              "text": "，其中：毛石基础为"
+            },
+            {
+              "text": "39"
+            },
+            {
+              "text": "元"
+            },
+            {
+              "text": "/ m"
+            },
+            {
+              "text": "2",
+              "position": "sup"
+            },
+            {
+              "text": "。"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "现拟建一栋办公楼"
+            },
+            {
+              "text": "3000m"
+            },
+            {
+              "text": "2",
+              "position": "sup"
+            },
+            {
+              "text": "，采用钢筋混凝土结构，带形基础造价为"
+            },
+            {
+              "text": "51"
+            },
+            {
+              "text": "元"
+            },
+            {
+              "text": "/m"
+            },
+            {
+              "text": "2",
+              "position": "sup"
+            },
+            {
+              "text": "，其他结构相同。求该拟建办公室建筑工程人材机费用。"
+            }
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "解题步骤"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "调整后的概算指标（元"
+            },
+            {
+              "text": "/m"
+            },
+            {
+              "text": "2",
+              "position": "sup"
+            },
+            {
+              "text": "）﹦"
+            },
+            {
+              "text": "378-39+51﹦390"
+            },
+            {
+              "text": "（元"
+            },
+            {
+              "text": "/m"
+            },
+            {
+              "text": "2",
+              "position": "sup"
+            },
+            {
+              "text": "）"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "拟建新办公楼建筑工程人材机费用﹦"
+            },
+            {
+              "text": "390×3000﹦1170000"
+            },
+            {
+              "text": "（元）"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "然后计算出企业管理费、规费、利润和税金，再按照一定的计价程序汇总，便可求出新建办公楼的建筑工程造价。"
+            }
+          ]
+        }
+      ],
+      "solutionKind": "answer"
+    },
+    "analog": {
+      "pages": [
+        3
+      ],
+      "question": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "类似工程预算法"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "例题"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "某单位拟建设砖混结构办公楼，类似工程单位造价为"
+            },
+            {
+              "text": "560"
+            },
+            {
+              "text": "元"
+            },
+            {
+              "text": "/m"
+            },
+            {
+              "text": "2",
+              "position": "sup"
+            },
+            {
+              "text": "，其中，人工费、材料费、机械费、企业管理费和其他费所占单位工程造价比例，分别为："
+            },
+            {
+              "text": "18%"
+            },
+            {
+              "text": "，"
+            },
+            {
+              "text": "55%"
+            },
+            {
+              "text": "，"
+            },
+            {
+              "text": "6%"
+            },
+            {
+              "text": "，"
+            },
+            {
+              "text": "3%"
+            },
+            {
+              "text": "，"
+            },
+            {
+              "text": "18%"
+            },
+            {
+              "text": "，拟建工程与类似工程预算造价在这几方面的差异系数分别为："
+            },
+            {
+              "text": "1.91"
+            },
+            {
+              "text": "，"
+            },
+            {
+              "text": "1.03"
+            },
+            {
+              "text": "，"
+            },
+            {
+              "text": "1.79"
+            },
+            {
+              "text": "，"
+            },
+            {
+              "text": "1.02"
+            },
+            {
+              "text": "，"
+            },
+            {
+              "text": "0.88"
+            },
+            {
+              "text": "。"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "应用类似工程预算法确定拟建筑工程单位工程概算造价。"
+            }
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "解题步骤"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "拟建工程差异性系数"
+            },
+            {
+              "text": "=18%×1.91+55%×1.03+6%×1.79+3%×1.02+18%×0.88=1.21"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "拟建工程概算指标"
+            },
+            {
+              "text": "=560×1.21=677.8"
+            },
+            {
+              "text": "（元"
+            },
+            {
+              "text": "/m"
+            },
+            {
+              "text": "2",
+              "position": "sup"
+            },
+            {
+              "text": "）"
+            }
+          ]
+        }
+      ],
+      "solutionKind": "answer"
+    },
+    "equipment-factor": {
+      "pages": [
+        4
+      ],
+      "question": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "设备系数法"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "例题"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "某项目设备费为"
+            },
+            {
+              "text": "45644.3"
+            },
+            {
+              "text": "万元，该类项目的建筑工程费用是设备费的"
+            },
+            {
+              "text": "10%"
+            },
+            {
+              "text": "，安装工程费是设备费的"
+            },
+            {
+              "text": "20%"
+            },
+            {
+              "text": "，其他工程费用是设备费的"
+            },
+            {
+              "text": "10%"
+            },
+            {
+              "text": "，这三项的综合调整系数定为"
+            },
+            {
+              "text": "1.0"
+            },
+            {
+              "text": "，其他投资费用估算为"
+            },
+            {
+              "text": "1000"
+            },
+            {
+              "text": "万元，试用设备系数法估算该项目的静态投资。"
+            }
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "解题步骤"
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "url": "materials/teacher-exercises/image2.png"
+        }
+      ],
+      "solutionKind": "answer"
+    },
+    "weighted-material": {
+      "pages": [
+        5
+      ],
+      "question": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "1. "
+            },
+            {
+              "text": "某工程使用A22螺纹钢共计1000t，由甲、乙、丙三个购买地获得，相关参数见表3，计算A22螺纹钢的材料单价。"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "                                                          "
+            },
+            {
+              "text": "表3 螺纹钢交易相关参数信息表"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "其中A22螺纹钢的运输损耗率为0"
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": 9,
+          "rows": [
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "序号"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "货源地"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "数量（t）"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "购买价（元/t）"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "运输距离（km"
+                      },
+                      {
+                        "text": "）"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "运输单价（元"
+                      },
+                      {
+                        "text": "/"
+                      },
+                      {
+                        "text": "t﹒km"
+                      },
+                      {
+                        "text": "）"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "装车费（元/t）"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "卸车费（元/t）"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "采购保管费率（%）"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "甲地"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "300"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "3320"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "60"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1.6"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "8.5"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "6"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 3
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "2.5"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 3
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "2"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "乙地"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "300"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "3330"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "45"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1.5"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "8"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "3"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "丙地"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "400"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "3340"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "56"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1.6"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "7.5"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "合计"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1000"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "答：材料原价=（300×3320+300×3330+400×3340）/1000=3331.00（元/t）"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "材料运杂费=运输费+装卸费"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "材料运输费=1.60×60.00×30%+1.50×45.00×30%+1.6×56.00×40%=84.89（元/t）"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "材料装卸费=8.50×30%+8.00×30%+7.50×40%+6.00=13.95（元/t）"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "材料运杂费=84.89+13.95=98.84（元/t）"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "由于本题目中钢材的运输损耗率为0，所以材料运输损耗费也等于0。"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "材料采购保管费=（3331.00+98.84+0.00）×2.5%=85.75（元/t）"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "材料单价=3331.00+98.84+0.00+85.75=3515.59（元/t）"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "综上所述，该A22螺纹钢的的材料单价为3515.59元/t。"
+            }
+          ]
+        }
+      ],
+      "solutionKind": "answer"
+    },
+    "price-reserve": {
+      "pages": [
+        6
+      ],
+      "question": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "1. "
+            },
+            {
+              "text": "某建设项目建筑安装工程费5000万元，设备购置费"
+            },
+            {
+              "text": "2"
+            },
+            {
+              "text": "000万元，"
+            },
+            {
+              "text": "工器具及生产家具购置费"
+            },
+            {
+              "text": "1500"
+            },
+            {
+              "text": "万元，"
+            },
+            {
+              "text": "工程建设其他费用2000万元，已知基本预备费率5%，项目建设前期年限为1年，建设期为3年，各年投资计划额为：第一年完成投资20%，第二年60%，第三年20%。年均投资价格上涨率为7%。求建设项目建设期价差预备费。（保留两位小数）"
+            }
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "答："
+            },
+            {
+              "text": "基本预备费=（5000+"
+            },
+            {
+              "text": "2"
+            },
+            {
+              "text": "000"
+            },
+            {
+              "text": "+1000"
+            },
+            {
+              "text": "+2000）×5%=500万元"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "静态投资=5000+3000+2000+500=10500万元"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "建设期第一年完成投资=10500×20%=2100万元"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "第一年价差预备费："
+            },
+            {
+              "text": "PF"
+            },
+            {
+              "text": "1",
+              "position": "sub"
+            },
+            {
+              "text": "=I"
+            },
+            {
+              "text": "1",
+              "position": "sub"
+            },
+            {
+              "text": "[（1+f）（1+f）"
+            },
+            {
+              "text": "0.5",
+              "position": "sup"
+            },
+            {
+              "text": "-1]=224.315万元"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "建设期第二年完成投资=10500×60%=6300万元"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "第二年价差预备费："
+            },
+            {
+              "text": "PF"
+            },
+            {
+              "text": "2",
+              "position": "sub"
+            },
+            {
+              "text": "=I"
+            },
+            {
+              "text": "2",
+              "position": "sub"
+            },
+            {
+              "text": "[（1+f）（1+f）"
+            },
+            {
+              "text": "0.5",
+              "position": "sup"
+            },
+            {
+              "text": "（1+f）-1]=1161.051万元"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "建设期第三年完成投资=10500×20%=2100万元"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "第三年价差预备费："
+            },
+            {
+              "text": "PF"
+            },
+            {
+              "text": "3",
+              "position": "sub"
+            },
+            {
+              "text": "=I"
+            },
+            {
+              "text": "3",
+              "position": "sub"
+            },
+            {
+              "text": "[（1+f）（1+f）"
+            },
+            {
+              "text": "0.5",
+              "position": "sup"
+            },
+            {
+              "text": "（1+f）"
+            },
+            {
+              "text": "2",
+              "position": "sup"
+            },
+            {
+              "text": "-1]=561.108万元"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "建设项目价差预备费"
+            },
+            {
+              "text": "="
+            },
+            {
+              "text": "224.315"
+            },
+            {
+              "text": "+"
+            },
+            {
+              "text": "1161.051"
+            },
+            {
+              "text": "+"
+            },
+            {
+              "text": "561.108"
+            },
+            {
+              "text": "=1946.47万元"
+            }
+          ]
+        }
+      ],
+      "solutionKind": "answer"
+    },
+    "office-cost": {
+      "pages": [
+        7
+      ],
+      "question": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "1. "
+            },
+            {
+              "text": "背景资料：已知某高层综合办公楼建筑工程分部分项费用为20800万元，其中人工费约占分部分项工程造价的15%，措施项目费以分部分项工程费为计费基础，其中安全文明施工费费率为1.5%，其他措施费费率 1%。其他项目费合计500万元（不含增值税进项税额），规费为分部分项工程费中人工费的40%，增值税税率为10%。"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "    "
+            },
+            {
+              "text": "问题：计算该建筑工程的工程造价。"
+            }
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "答案："
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "措施项目费用"
+            },
+            {
+              "text": "=20800×"
+            },
+            {
+              "text": "（1.5%+1%）=520万元"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "规费"
+            },
+            {
+              "text": "=20800×15%×"
+            },
+            {
+              "text": "40%=1248万元"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "增值税=（20800+520+500+1248）"
+            },
+            {
+              "text": "×"
+            },
+            {
+              "text": "10%=2306.8万元"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "工程造价=20800+520+500+1248+2306.8=25374.8万元"
+            }
+          ]
+        }
+      ],
+      "solutionKind": "answer"
+    },
+    "school-budget": {
+      "pages": [
+        8,
+        9
+      ],
+      "question": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "某市拟建一座"
+            },
+            {
+              "text": "5600"
+            },
+            {
+              "text": "平方米教学楼，请按给出的扩大单价和工程量表编制出该教学楼土建工程设计概算造价和平方米造价。"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "按有关规定标准计算得到企业管理费和规费合计为"
+            },
+            {
+              "text": "672000"
+            },
+            {
+              "text": "元，利润率为"
+            },
+            {
+              "text": "7%"
+            },
+            {
+              "text": "，综合税率为"
+            },
+            {
+              "text": "3.413%"
+            },
+            {
+              "text": "（以人材机合计为计算基础）。"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "某教学楼土建工程量和扩大单价"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": 4,
+          "rows": [
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "分部工程名称"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "单位"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "工程量"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "扩大单价"
+                      },
+                      {
+                        "text": "("
+                      },
+                      {
+                        "text": "元"
+                      },
+                      {
+                        "text": ")"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "土石方工程"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "m"
+                      },
+                      {
+                        "text": "3",
+                        "position": "sup"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "120"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "980"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "基础工程"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "m"
+                      },
+                      {
+                        "text": "3",
+                        "position": "sup"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "160"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "2500"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "混凝土及钢筋混凝土"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "m"
+                      },
+                      {
+                        "text": "3",
+                        "position": "sup"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "150"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "6800"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "砌筑工程"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "m"
+                      },
+                      {
+                        "text": "3",
+                        "position": "sup"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "280"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "3300"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "地面工程"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "m"
+                      },
+                      {
+                        "text": "2",
+                        "position": "sup"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "40"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1100"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "楼面工程"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "m"
+                      },
+                      {
+                        "text": "2",
+                        "position": "sup"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "90"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1800"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "卷材屋面"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "m"
+                      },
+                      {
+                        "text": "2",
+                        "position": "sup"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "40"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "4500"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "门窗工程"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "m"
+                      },
+                      {
+                        "text": "2",
+                        "position": "sup"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "35"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "5600"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "某教学楼土建工程概算造价计算表"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": 6,
+          "rows": [
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "序号"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "分部工程或费用名称"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "单位"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "工程量"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "单价（元）"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "合价（万元）"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "土石方工程"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "120"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "980"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "117,600"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "2"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "基础工程"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "160"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "2500"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "400,000 "
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "3"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "混凝土及钢筋混凝土"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "150"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "6800"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1,020,000 "
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "4"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "砌筑工程"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "280"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "3300"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "924,000 "
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "5"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "地面工程"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "40"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1100"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "44,000 "
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "6"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "楼面工程"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "90"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1800"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "162,000 "
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "7"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "卷材屋面"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "40"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "4500"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "180,000 "
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "8"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "门窗工程"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "35"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "5600"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "196,000 "
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "A"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "人材机费用小计"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "以上"
+                      },
+                      {
+                        "text": "8"
+                      },
+                      {
+                        "text": "项之和"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 3,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "3,043,600 "
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "B"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "企业管理费和规费"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [],
+                "colspan": 3,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "672,000"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "C"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "利润"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "（"
+                      },
+                      {
+                        "text": "A"
+                      },
+                      {
+                        "text": "+"
+                      },
+                      {
+                        "text": "B"
+                      },
+                      {
+                        "text": "）×"
+                      },
+                      {
+                        "text": "7%"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 3,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "260"
+                      },
+                      {
+                        "text": ","
+                      },
+                      {
+                        "text": "092"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "D"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "税金"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "（"
+                      },
+                      {
+                        "text": "A"
+                      },
+                      {
+                        "text": "+"
+                      },
+                      {
+                        "text": "B+C"
+                      },
+                      {
+                        "text": "）"
+                      },
+                      {
+                        "text": "×3.413%"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 3,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "135"
+                      },
+                      {
+                        "text": ","
+                      },
+                      {
+                        "text": "690"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "概算造价"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 2,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "A+B+"
+                      },
+                      {
+                        "text": "C+D"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 3,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "4,111,382 "
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "平方米造价"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 2,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "4,111,382/5600"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 3,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "734.18"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ]
+          ]
+        }
+      ],
+      "solutionKind": "answer"
+    },
+    "loan-interest": {
+      "pages": [
+        10
+      ],
+      "question": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "例题："
+            },
+            {
+              "text": "某新建项目，建设期为"
+            },
+            {
+              "text": "3"
+            },
+            {
+              "text": "年，第一年贷款"
+            },
+            {
+              "text": "600"
+            },
+            {
+              "text": "万元，第二年贷款"
+            },
+            {
+              "text": "500"
+            },
+            {
+              "text": "万元，第三年贷款"
+            },
+            {
+              "text": "800"
+            },
+            {
+              "text": "万元，年利率"
+            },
+            {
+              "text": "10%"
+            },
+            {
+              "text": "，建设期内只计息不支付，求建设期贷款利息。"
+            }
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "type": "image",
+          "url": "materials/teacher-exercises/image3.png"
+        }
+      ],
+      "solutionKind": "formula"
+    },
+    "monthly-payment": {
+      "pages": [
+        11
+      ],
+      "question": [
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "某项工程项目，采用以人材机费用合计为基础的全费用综合单价，某分项工程的全费用单价为"
+            },
+            {
+              "text": "26.48"
+            },
+            {
+              "text": "元"
+            },
+            {
+              "text": "/m"
+            },
+            {
+              "text": "3",
+              "position": "sup"
+            },
+            {
+              "text": "，人材机费用合计为"
+            },
+            {
+              "text": "19.69"
+            },
+            {
+              "text": "元"
+            },
+            {
+              "text": "/m"
+            },
+            {
+              "text": "3",
+              "position": "sup"
+            },
+            {
+              "text": "，管理费费率为"
+            },
+            {
+              "text": "20.98%"
+            },
+            {
+              "text": "，利润率为"
+            },
+            {
+              "text": "7.5%"
+            },
+            {
+              "text": "，税率为"
+            },
+            {
+              "text": "3.41%"
+            },
+            {
+              "text": "。施工合同约定：工程无预付款；进度款按月结算；工程量以工程师计量的结果为准；工程保修金按工程进度款的"
+            },
+            {
+              "text": "3%"
+            },
+            {
+              "text": "逐月扣除。"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "在施工过程中，发包人和承包人就出现的变更约定如下：若最终减少的该分项工程量超过计划工程量的"
+            },
+            {
+              "text": "15%"
+            },
+            {
+              "text": "，则该分项的全部工程量执行新的全费用单价，新全费用单价的管理费和利润调整系数分别为"
+            },
+            {
+              "text": "1.1"
+            },
+            {
+              "text": "和"
+            },
+            {
+              "text": "1.2"
+            },
+            {
+              "text": "，其余数据不变。该分项工程的计划工程量和经专业工程师计量的变更后的实际工程量如表"
+            },
+            {
+              "text": "1"
+            },
+            {
+              "text": "所示。"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "计算新的全费用单价？每月的工程应付款是多少？工程师签发的实际应付款金额应是多少？"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "runs": [
+            {
+              "text": "表"
+            },
+            {
+              "text": "1 "
+            },
+            {
+              "text": "某分项工程计划工程量和实际工程量表（单位："
+            },
+            {
+              "text": "m"
+            },
+            {
+              "text": "3",
+              "position": "sup"
+            },
+            {
+              "text": "）"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": 5,
+          "rows": [
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "月份"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1"
+                      },
+                      {
+                        "text": "月"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "2"
+                      },
+                      {
+                        "text": "月"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "3"
+                      },
+                      {
+                        "text": "月"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "4"
+                      },
+                      {
+                        "text": "月"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "计划工程量"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "500"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1200"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1300"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1300"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ],
+            [
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "实际工程量"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "500"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "1200"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "700"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              },
+              {
+                "paragraphs": [
+                  {
+                    "type": "text",
+                    "runs": [
+                      {
+                        "text": "800"
+                      }
+                    ]
+                  }
+                ],
+                "colspan": 1,
+                "rowspan": 1
+              }
+            ]
+          ]
+        }
+      ],
+      "solution": [],
+      "solutionKind": "none"
+    }
+  }
+}
