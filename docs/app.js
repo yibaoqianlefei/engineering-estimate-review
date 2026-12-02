@@ -16,6 +16,7 @@ let chapter = 0;
 let view = 'study';
 let quizChapter = 0;
 let quizIndex = 0;
+let quizTrack = 'recitation';
 let exerciseChapter = 0;
 let exerciseId = exercises[0].id;
 let completedExercises = new Set();
@@ -146,8 +147,11 @@ function renderStudy(openId) {
   const chapterLinks = ['<a class="pill" href="#study"' + (!chapter ? ' aria-current="page"' : '') + '>全部章节</a>', ...chapters.map(ch =>
     '<a class="pill" href="#chapter-' + ch.id + '"' + (chapter === ch.id ? ' aria-current="page"' : '') +
     ' title="' + escape(ch.title) + '">第 ' + ch.id + ' 章</a>')].join('');
+  const drillLinks = activeChapter ? '<nav class="filters chapter-drills" aria-label="本章分题型练习">' +
+    Object.entries(practiceTracks).filter(([track]) => focusItems('chapter-' + chapter + '-' + track).length).map(([track, label]) =>
+      '<a class="button" href="#focus-chapter-' + chapter + '-' + track + '">练本章' + label + '</a>').join('') + '</nav>' : '';
   content.innerHTML = '<div class="section-header"><h2>' + escape(activeChapter?.title || '章节知识卡') + '</h2>' +
-    '<p>' + matches.length + ' 张知识卡 · 熟悉度 <span id="study-progress">' + mastered.size + ' / ' + notes.length + '</span></p></div>' +
+    '<p>' + matches.length + ' 张知识卡 · 熟悉度 <span id="study-progress">' + mastered.size + ' / ' + notes.length + '</span></p></div>' + drillLinks +
     '<nav class="filters study-chapters" aria-label="知识卡章节">' + chapterLinks + '</nav><div class="filters" aria-label="知识卡类型">' + types.map(type =>
     '<button class="pill" data-filter="' + type + '" type="button" aria-pressed="' + (filter === type) + '">' + type + '</button>'
   ).join('') + '</div>' + (groups || '<div class="empty">当前条件下没有匹配的知识卡。</div>');
@@ -183,18 +187,29 @@ function renderSourceIndex() {
     ).join('') + '</div>';
 }
 
+function quizPool() {
+  return notes.filter(note => notePracticeTrack(note) === quizTrack && (!quizChapter || note.ch === quizChapter));
+}
+
+function quizRoute(track) {
+  return track === 'calculation' ? 'quiz-calculation' : 'quiz';
+}
+
 function renderQuiz() {
-  const pool = notes.filter(note => quizChapter === 0 || note.ch === quizChapter);
+  const pool = quizPool();
   const note = pool[quizIndex];
-  content.innerHTML = header('章内自测', '先口述或算出答案，再翻开核对。') + chapterFilters('data-quiz-chapter', quizChapter) +
-    '<article class="card quiz-card"><div class="chapter-heading">' + badge(note.type) +
+  const trackLinks = '<nav class="filters" aria-label="自测题型">' + Object.entries(practiceTracks).map(([track, label]) =>
+    '<a class="pill" href="#' + quizRoute(track) + '"' + (track === quizTrack ? ' aria-current="page"' : '') + '>' + label + '</a>').join('') +
+    (quizTrack === 'calculation' ? '<a class="button" href="#exercises">教师 PPT 原题</a>' : '') + '</nav>';
+  content.innerHTML = header('章内自测', '先独立作答，再翻开核对。') + trackLinks + chapterFilters('data-quiz-chapter', quizChapter) +
+    (!note ? '<p class="empty">本章没有这类知识卡自测题。</p>' : '<article class="card quiz-card"><div class="chapter-heading">' + badge(note.quizType || note.type) +
     '<small>第 ' + (quizIndex + 1) + ' / ' + pool.length + ' 题</small></div><h3>' +
     escape(note.q) + '</h3><button class="button" id="answer-toggle" type="button" aria-expanded="false" aria-controls="answer">显示答案</button>' +
     '<div class="quiz-answer" id="answer" hidden><p>' + escape(note.a) + '</p>' + gradeControls('quiz:' + note.id) +
     '</div><div class="card-actions">' +
     '<button class="button" type="button" data-quiz-step="-1"' + (quizIndex === 0 ? ' disabled' : '') + '>上一题</button>' +
     '<button class="button" type="button" data-quiz-step="1"' + (quizIndex === pool.length - 1 ? ' disabled' : '') + '>下一题</button>' +
-    masteryButton(note) + '<a class="button" href="#note-' + note.id + '">查看知识卡</a></div></article>';
+    masteryButton(note) + '<a class="button" href="#note-' + note.id + '">查看知识卡</a></div></article>');
 }
 
 function saveExerciseProgress() {
@@ -284,11 +299,16 @@ function route() {
     if (exerciseChapter && exercise.chapter !== exerciseChapter) exerciseChapter = 0;
     saveExerciseProgress();
   }
-  if (quizNote && isNewRoute) {
-    quizChapter = quizNote.ch;
-    quizIndex = notes.filter(item => item.ch === quizChapter).indexOf(quizNote);
+  const isQuiz = quizNote || hash === 'quiz' || hash === 'quiz-calculation';
+  if (isQuiz && isNewRoute) {
+    quizTrack = quizNote ? notePracticeTrack(quizNote) : hash === 'quiz-calculation' ? 'calculation' : 'recitation';
+    quizChapter = quizNote?.ch || 0;
+    quizIndex = quizNote ? quizPool().indexOf(quizNote) : 0;
   }
-  view = mode ? 'focus' : exercise ? 'exercises' : quizNote ? 'quiz' : note || chapterId ? 'study' : hash === 'audit-exercises' ? 'audit' :
+  if (isNewRoute && hash === 'mastery-wrong') masteryFilter = 'wrong';
+  else if (isNewRoute && hash === 'mastery') masteryFilter = 'study';
+  view = mode ? 'focus' : exercise ? 'exercises' : isQuiz ? 'quiz' : note || chapterId ? 'study' : hash === 'audit-exercises' ? 'audit' :
+    hash === 'mastery-wrong' ? 'mastery' :
     Object.hasOwn(pageNames, hash) ? hash : 'race';
   document.body.classList.toggle('is-focusing', view === 'focus');
   document.body.classList.toggle('is-study-home', view === 'race');
@@ -388,7 +408,7 @@ content.addEventListener('click', async event => {
       group.querySelector('.grade-status').textContent = (result.delta ? '本次 ' + amount + ' 比赛分。' : '复练积分不变。') +
         recallFeedback(group.dataset.gradeKey);
       const [kind, id] = group.dataset.gradeKey.split(':');
-      const calculation = kind === 'exercise' || notes.find(note => note.id === id)?.type === '计算';
+      const calculation = kind === 'exercise' || notePracticeTrack(notes.find(note => note.id === id)) === 'calculation';
       const buddyVerdict = group.querySelector('[data-buddy-verdict]');
       buddyVerdict.innerHTML = renderBuddyVerdict(correct, calculation);
       buddyVerdict.hidden = false;
@@ -420,8 +440,8 @@ content.addEventListener('click', async event => {
   if (data.quizChapter !== undefined) {
     quizChapter = Number(data.quizChapter);
     quizIndex = 0;
-    history.replaceState(null, '', '#quiz');
-    previousHash = 'quiz';
+    previousHash = quizRoute(quizTrack);
+    history.replaceState(null, '', '#' + previousHash);
     renderQuiz();
     content.querySelector('[aria-pressed="true"]').focus();
   }
@@ -435,8 +455,8 @@ content.addEventListener('click', async event => {
   }
   if (data.quizStep) {
     quizIndex += Number(data.quizStep);
-    history.replaceState(null, '', '#quiz');
-    previousHash = 'quiz';
+    previousHash = quizRoute(quizTrack);
+    history.replaceState(null, '', '#' + previousHash);
     renderQuiz();
     content.querySelector('#answer-toggle').focus();
   }

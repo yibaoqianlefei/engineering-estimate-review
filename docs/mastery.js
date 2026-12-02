@@ -9,6 +9,12 @@ const recallClock = new Intl.DateTimeFormat('zh-CN', {
 });
 let masteryFilter = 'study';
 
+const practiceTracks = {recitation:'背诵与理解', calculation:'计算题'};
+
+function notePracticeTrack(note) {
+  return (note.quizType || note.type) === '计算' ? 'calculation' : 'recitation';
+}
+
 function recallStatus(key) {
   const {mastery = {}, attempts} = competition.profile;
   const record = mastery[key];
@@ -21,9 +27,9 @@ function recallStatus(key) {
 function recallItems() {
   return [
     ...notes.map(note => ({key:'quiz:' + note.id, href:'#quiz-' + note.id, chapter:note.ch,
-      type:note.type, title:note.title})),
+      type:note.quizType || note.type, track:notePracticeTrack(note), title:note.title})),
     ...exercises.map(item => ({key:'exercise:' + item.id, href:'#exercise-' + item.id, chapter:item.chapter,
-      type:'PPT 原题', title:item.title})),
+      type:'PPT 原题', track:'calculation', title:item.title})),
   ].map(item => ({...item, status:recallStatus(item.key)}));
 }
 
@@ -59,28 +65,36 @@ function renderMastery() {
     '目前没有到期的题，下一道在 ' + recallClock.format(nextDue * 1000) + ' 开放复验。' :
     '清单里的题已经全部通过验证。可以用模拟卷检查综合作答。';
   const filters = [
-    ['study','今天可练', actionable.length], ['waiting','等待复验', counts.waiting],
+    ['study','今天可练', actionable.length], ['wrong','错题',counts.wrong], ['waiting','等待复验', counts.waiting],
     ['ready','已掌握', counts.ready], ['all','全部', all.length]
   ];
   const subset = masteryFilter === 'study' ? actionable : masteryFilter === 'all' ?
     [...all].sort((a,b) => a.chapter - b.chapter) : all.filter(item => item.status === masteryFilter);
+  const groups = Object.entries(practiceTracks).map(([track, label]) => {
+    const group = subset.filter(item => item.track === track);
+    const isWrong = masteryFilter === 'wrong';
+    const canPractice = isWrong ? group.length : actionable.some(item => item.track === track);
+    const action = canPractice ? '<a class="button" href="#focus-' + (isWrong ? 'wrong-' : '') + track +
+      '">' + (isWrong ? '重做这类错题' : '开始这类练习') + '</a>' : '';
+    return '<section class="mastery-track" aria-labelledby="mastery-track-' + track + '"><div class="home-section-head">' +
+      '<h2 id="mastery-track-' + track + '">' + label + ' <small>' + group.length + ' 题</small></h2>' + action + '</div>' +
+      (group.length ? '<ol class="mastery-list">' + group.map(item => {
+        const due = item.status === 'waiting' ? '<small>可复验时间 · ' +
+          recallClock.format(competition.profile.mastery[item.key].due * 1000) + '</small>' : '';
+        return '<li><a href="' + item.href + '"><span><strong>' + escape(item.title) + '</strong>' +
+          '<small>第 ' + item.chapter + ' 章 · ' + item.type + '</small>' + due + '</span>' +
+          '<span class="mastery-state" data-recall="' + item.status + '">' + recallLabels[item.status] + '</span></a></li>';
+      }).join('') + '</ol>' : '<p class="empty">' + (isWrong ? '这类题暂时没有错题。' : '这个筛选下暂时没有题目。') + '</p>') + '</section>';
+  }).join('');
   content.innerHTML = header('考前掌握清单', competition.player + '的进度 · 12 月 9 日 14:00 开考') +
     '<section class="mastery-board"><div class="mastery-meter"><strong>已掌握 ' + counts.ready + ' / ' + all.length + ' 项</strong>' +
     '<progress aria-label="已验证的掌握进度" max="' + all.length + '" value="' + counts.ready + '"></progress></div>' +
     '<p>先闭卷独立作答，再对照答案自评。首次答对后，跨天且间隔至少 12 小时再答对一次才算掌握。答错会回到复练。</p>' +
     '<p>' + escape(guidance) + '</p><p class="card-meta">12 月 7 日完成首验，12 月 8 日集中复验和做模拟卷，12 月 9 日上午看剩余错题。</p>' +
     '<div class="mastery-board-bottom"><div class="card-actions">' +
-    (first ? '<a class="study-cta" href="#focus-today">开始一轮练习</a>' : '') +
     '<a class="button" href="#mock">做 100 分模拟卷</a></div>' +
-    renderStudyBuddies('mastery', {calculationReady:actionable.some(item => item.key.startsWith('exercise:'))}) + '</div></section>' +
+    renderStudyBuddies('mastery', {calculationReady:actionable.some(item => item.track === 'calculation')}) + '</div></section>' +
     '<div class="filters mastery-filters" aria-label="筛选掌握清单">' + filters.map(([filter, label, count]) =>
       '<button class="pill" type="button" data-mastery-filter="' + filter + '" aria-pressed="' +
-      (filter === masteryFilter) + '">' + label + ' ' + count + '</button>').join('') + '</div>' +
-    (subset.length ? '<ol class="mastery-list">' + subset.map(item => {
-      const due = item.status === 'waiting' ? '<small>可复验时间 · ' +
-        recallClock.format(competition.profile.mastery[item.key].due * 1000) + '</small>' : '';
-      return '<li><a href="' + item.href + '"><span><strong>' + escape(item.title) + '</strong>' +
-        '<small>第 ' + item.chapter + ' 章 · ' + item.type + '</small>' + due + '</span>' +
-        '<span class="mastery-state" data-recall="' + item.status + '">' + recallLabels[item.status] + '</span></a></li>';
-    }).join('') + '</ol>' : '<p class="empty">这个筛选下暂时没有题目。</p>');
+      (filter === masteryFilter) + '">' + label + ' ' + count + '</button>').join('') + '</div>' + groups;
 }

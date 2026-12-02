@@ -22,19 +22,25 @@ function renderRace() {
   const items = recallItems();
   const {counts, actionable, nextDue} = recallPlan(items);
   nextHomeReview = nextDue * 1000;
-  const round = focusRound || loadFocusRound();
-  const today = loadFocusRound('today');
-  const resume = round && round.index < round.ids.length ? round : today && today.index < today.ids.length ? today : null;
-  const pendingCalculation = actionable.filter(item => item.key.startsWith('exercise:')).length;
+  const pendingCalculation = actionable.some(item => item.track === 'calculation');
   const split = [['选择',20], ['填空',20], ['简答',20], ['计算',40]];
   const next = actionable[0];
-  const todayCaption = resume ? focusModeLabel(resume.mode) + ' · 上次做到第 ' + (resume.index + 1) + ' 题' :
-    next ? (counts.wrong || counts.due ? '先练错题和到期题，再补新题。' : '从还没验证的题开始。') :
+  const todayCaption = next ? '选一类开始。每轮最多 3 题，优先排错题和到期题。' :
     nextDue < Infinity ? '下批复验时间 · ' + recallClock.format(nextDue * 1000) : '清单已全部通过两次验证。';
-  const cta = resume ? '继续上一轮' : next ? '开始今日练习' : '做 100 分模拟卷';
-  const ctaLink = resume ? '#focus-' + resume.mode : next ? '#focus-today' : '#mock';
-  const preview = resume ? resume.ids.slice(resume.index).map(key => items.find(item => item.key === key)) :
-    selectFocusItems('today', items, today?.ids);
+  const latest = loadFocusRound();
+  const preview = Object.entries(practiceTracks).map(([track, label]) => {
+    const scoped = latest && latest.index < latest.ids.length && focusScope(latest.mode).track === track ?
+      latest : loadFocusRound(track);
+    const resume = scoped && scoped.index < scoped.ids.length ? scoped : null;
+    const plan = recallPlan(items.filter(item => item.track === track));
+    const first = resume ? items.find(item => item.key === resume.ids[resume.index]) : selectFocusItems(track, items, scoped?.ids)[0];
+    const summary = resume ? '继续第 ' + (resume.index + 1) + ' 题' :
+      plan.actionable.length ? plan.actionable.length + ' 题可练' : plan.nextDue < Infinity ? '等待复验' : '全部通过验证';
+    return '<a class="home-track" data-practice-track="' + track + '" href="#focus-' + (resume?.mode || track) +
+      '"><span class="home-track-icon" aria-hidden="true">' + (track === 'recitation' ? '记' : '算') +
+      '</span><span><strong>' + label + '</strong><small>' + summary + '</small></span></a>' +
+      (first ? '<small class="home-track-next">下一题 · ' + escape(first.title) + '</small>' : '');
+  }).map(card => '<div class="home-track-entry">' + card + '</div>').join('');
   const units = chapters.map(ch => {
     const chapterItems = items.filter(item => item.chapter === ch.id);
     const plan = recallPlan(chapterItems);
@@ -44,28 +50,23 @@ function renderRace() {
     const badges = active ? '建议先练' : done ? '已掌握' : available ?
       plan.actionable.length + ' 题可练' : '等待复验';
     return '<li class="route-step" data-current="' + active + '" data-done="' + done + '">' +
-      '<a class="route-card" href="' + (available ? '#focus-chapter-' : '#chapter-') + ch.id + '">' +
+      '<a class="route-card" href="#chapter-' + ch.id + '">' +
       '<span class="route-marker" aria-hidden="true">' + (done ? '✓' : ch.id) + '</span>' +
       '<span class="route-copy"><strong>第 ' + ch.id + ' 章 · ' + escape(ch.title) + '</strong><small>' +
       escape(ch.brief) + '</small></span><span class="route-state"><strong>' + badges + '</strong><small>' +
       plan.counts.ready + ' / ' + chapterItems.length + ' 已掌握</small></span></a></li>';
   }).join('');
-  content.innerHTML = '<div class="study-home"><section class="home-hero"' + (preview.length ? '' : ' data-compact="true"') +
-    ' aria-labelledby="today-title">' +
+  content.innerHTML = '<div class="study-home"><section class="home-hero" aria-labelledby="today-title">' +
     '<div class="home-hero-copy"><p class="home-course">工程估价 · ' + escape(player) + '的学习桌</p>' +
     '<h1 id="today-title">今天学什么？</h1><p>' + escape(todayCaption) + '</p>' +
-    '<div class="home-start"><a class="study-cta" href="' + ctaLink + '">' + cta + '</a>' +
-    (resume ? '<span>本轮 ' + resume.ids.length + ' 题</span>' : next ? '<span>每轮最多 3 题</span>' : '') + '</div>' +
-    renderStudyBuddies('home', {calculationReady:pendingCalculation > 0}) + '</div>' +
-    (preview.length ? '<section class="home-preview" aria-labelledby="lesson-preview-title"><h2 id="lesson-preview-title">本轮预览</h2>' +
-      '<ol>' + preview.map((item, index) => '<li><span class="preview-number" aria-hidden="true">' +
-        ((resume?.index || 0) + index + 1) + '</span><strong>' + escape(item.title) + '</strong><small>' +
-        escape(recallLabels[item.status]) + '</small></li>').join('') + '</ol></section>' : '') + '</section>' +
+    renderStudyBuddies('home', {calculationReady:pendingCalculation}) + '</div>' +
+    '<section class="home-preview" aria-labelledby="lesson-preview-title"><h2 id="lesson-preview-title">分题型练习</h2>' +
+    preview + '</section></section>' +
     '<div class="home-columns"><div class="home-main"><nav class="practice-links" aria-label="专项练习">' +
-    '<a class="practice-link" href="#focus-wrong"><span class="practice-mark" aria-hidden="true">↻</span>' +
+    '<a class="practice-link" href="#mastery-wrong"><span class="practice-mark" aria-hidden="true">↻</span>' +
     '<span><strong>错题复练</strong><small>' + (counts.wrong ? counts.wrong + ' 题待重做' : '暂时没有错题') + '</small></span></a>' +
-    '<a class="practice-link" href="' + (pendingCalculation ? '#focus-calculation' : '#exercises') + '"><span class="practice-mark" aria-hidden="true">∑</span>' +
-    '<span><strong>计算专练</strong><small>' + (pendingCalculation ? pendingCalculation + ' 道 PPT 原题可练' : '查阅教师 PPT 原题') + '</small></span></a></nav>' +
+    '<a class="practice-link" href="#exercises"><span class="practice-mark" aria-hidden="true">∑</span>' +
+    '<span><strong>教师原题</strong><small>' + exercises.length + ' 道 PPT 计算题</small></span></a></nav>' +
     '<section class="home-route" aria-labelledby="route-title"><div class="home-section-head"><h2 id="route-title">复习路线</h2>' +
     '<a href="#study">浏览知识卡</a></div><ol class="route-list">' + units + '</ol></section></div>' +
     '<div class="home-side"><section class="home-progress" aria-labelledby="home-progress-title">' +
@@ -85,7 +86,7 @@ function renderRace() {
       '"><span class="standing-rank">' + (tied ? '并列' : '第 ' + (index + 1)) + '</span><div><strong>' +
       escape(entry.name) + (entry.name === player ? '（你）' : '') + '</strong><small>首次答对 ' + entry.correct + ' / ' +
       entry.answered + '</small></div><strong class="standing-score">' + entry.score + ' <small>分</small></strong></div>').join('') +
-    '<p>首次作答，计算题答对 +6、答错 −2，背诵和理解题答对 +3、答错 −1。</p></div></details>' +
+    '<p>首次作答按原卡片类型计分，计算卡和教师习题答对 +6、答错 −2，背诵和理解卡答对 +3、答错 −1。</p></div></details>' +
     '</div></div></div>';
   updateCountdown();
 }

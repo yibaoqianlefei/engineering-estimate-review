@@ -3,18 +3,35 @@
 const focusSize = 3;
 const focusKey = 'cost-review-focus-round:';
 let focusRound = null;
-let focusMode = 'today';
+let focusMode = 'recitation';
 let revealingFocusAnswer = false;
 
+function focusScope(mode) {
+  const track = Object.keys(practiceTracks).find(track => mode === track || mode.endsWith('-' + track));
+  const chapter = Number(/^chapter-(\d+)/.exec(mode)?.[1]) || 0;
+  return {track, chapter, wrong:mode.startsWith('wrong-')};
+}
+
 function focusModeLabel(mode) {
-  if (mode === 'wrong') return '错题复练';
-  if (mode === 'calculation') return 'PPT 计算专练';
-  const chapter = chapters.find(ch => mode === 'chapter-' + ch.id);
-  return chapter ? '第 ' + chapter.id + ' 章 · ' + chapter.title : '今日练习';
+  const {track, chapter, wrong} = focusScope(mode);
+  return (wrong ? '错题复练 · ' : chapter ? '第 ' + chapter + ' 章 · ' : '') + practiceTracks[track];
 }
 
 function validFocusMode(mode) {
-  return ['today', 'wrong', 'calculation'].includes(mode) || chapters.some(ch => mode === 'chapter-' + ch.id);
+  if (typeof mode !== 'string') return false;
+  const valid = /^(today|wrong|chapter-\d+|(?:(?:wrong|chapter-\d+)-)?(?:recitation|calculation))$/.test(mode);
+  const {chapter} = focusScope(mode);
+  return valid && (!mode.startsWith('chapter-') || chapters.some(item => item.id === chapter));
+}
+
+function focusTrackForKey(key) {
+  if (key.startsWith('exercise:')) return 'calculation';
+  return notePracticeTrack(notes.find(note => 'quiz:' + note.id === key));
+}
+
+function scopedFocusMode(mode, track = 'recitation') {
+  if (focusScope(mode).track) return mode;
+  return mode === 'today' ? track : mode + '-' + track;
 }
 
 function validatedFocusRound(saved) {
@@ -28,6 +45,8 @@ function validatedFocusRound(saved) {
     (results.length !== index && !(index < ids.length && results.length === index + 1))) return null;
   const mode = saved.mode ?? 'today';
   if (!validFocusMode(mode)) return null;
+  const {track} = focusScope(mode);
+  if (track && ids.some(id => focusTrackForKey(id) !== track)) return null;
   const drafts = ids.map((_, step) => typeof saved.drafts?.[step] === 'string' ? saved.drafts[step].slice(0, 800) : '');
   const deltas = results.map((_, step) => [-2, -1, 3, 6].includes(saved.deltas?.[step]) ? saved.deltas[step] : 0);
   return {mode, ids, index, results, drafts, deltas};
@@ -36,9 +55,27 @@ function validatedFocusRound(saved) {
 function loadFocusRound(mode) {
   try {
     const key = focusKey + competition.player;
-    const latest = validatedFocusRound(JSON.parse(sessionStorage.getItem(key)));
-    if (!mode || latest?.mode === mode) return latest;
-    return validatedFocusRound(JSON.parse(sessionStorage.getItem(key + ':' + mode)));
+    const read = suffix => validatedFocusRound(JSON.parse(sessionStorage.getItem(key + suffix)));
+    const latest = read('');
+    if (!mode && !latest) return null;
+    if (!mode) {
+      const currentId = latest.ids[Math.min(latest.index, latest.ids.length - 1)];
+      mode = scopedFocusMode(latest.mode, focusTrackForKey(currentId));
+    }
+    if (latest?.mode === mode) return latest;
+    const scoped = read(':' + mode);
+    if (scoped) return scoped;
+    const oldMode = mode.replace(/-?(recitation|calculation)$/, '') || 'today';
+    const old = latest?.mode === oldMode ? latest : read(':' + oldMode);
+    if (!old) return null;
+    const positions = old.ids.map((id, step) => ({id, step})).filter(({id}) => focusTrackForKey(id) === focusScope(mode).track);
+    if (!positions.length) return null;
+    return {mode, ids:positions.map(({id}) => id),
+      index:positions.filter(({step}) => step < old.index).length,
+      results:positions.filter(({step}) => step < old.results.length).map(({step}) => old.results[step]),
+      drafts:positions.map(({step}) => old.drafts[step]),
+      deltas:positions.filter(({step}) => step < old.deltas.length).map(({step}) => old.deltas[step]),
+    };
   } catch {
     return null;
   }
@@ -56,10 +93,8 @@ function saveFocusRound(round = focusRound, latest = true) {
 }
 
 function focusItems(mode, items = recallItems()) {
-  if (mode === 'wrong') return items.filter(item => item.status === 'wrong');
-  if (mode === 'calculation') return items.filter(item => item.key.startsWith('exercise:'));
-  if (mode.startsWith('chapter-')) return items.filter(item => mode === 'chapter-' + item.chapter);
-  return items;
+  const {track, chapter, wrong} = focusScope(mode);
+  return items.filter(item => item.track === track && (!chapter || item.chapter === chapter) && (!wrong || item.status === 'wrong'));
 }
 
 function selectFocusItems(mode, items, previous = []) {
@@ -90,10 +125,11 @@ function startFocusRound(mode) {
 }
 
 function enterFocus(mode, fromAnotherView) {
-  const saved = mode ? loadFocusRound(mode) : focusRound || loadFocusRound();
+  if (mode) mode = scopedFocusMode(mode);
+  const saved = loadFocusRound(mode);
   if (focusRound !== saved || mode !== focusMode) revealingFocusAnswer = false;
   focusRound = saved;
-  focusMode = mode || saved?.mode || 'today';
+  focusMode = mode || saved?.mode || 'recitation';
   if (!saved || (fromAnotherView && mode && saved.index === saved.ids.length)) {
     startFocusRound(focusMode);
   } else if (saved.index < saved.ids.length) {
@@ -107,11 +143,12 @@ function renderFocus() {
     '<strong>' + escape(focusModeLabel(focusMode)) + '</strong><div>' + soundButton() + '</div></header>';
   if (!focusRound) {
     const {nextDue} = recallPlan(focusItems(focusMode));
-    const message = focusMode === 'wrong' ? '答错的题会自动收进这里，方便下次再练。' :
+    const wrong = focusScope(focusMode).wrong;
+    const message = wrong ? '答错的题会自动收进这里，方便下次再练。' :
       nextDue < Infinity ? '下一次复验从 ' + recallClock.format(nextDue * 1000) + ' 开始。' : '可以用模拟卷检验综合作答。';
     content.innerHTML = '<section class="focus-shell">' + top +
       '<div class="focus-paper focus-finished"><h1 tabindex="-1">' +
-      (focusMode === 'wrong' ? '暂时没有错题' : '这一组暂时没有待练题') + '</h1><p>' + message +
+      (wrong ? '暂时没有错题' : '这一组暂时没有待练题') + '</h1><p>' + message +
       '</p><div class="focus-actions"><a class="study-cta" href="#race">回学习桌</a>' +
       '<a class="button" href="#mock">做模拟卷</a></div></div></section>';
     return;
@@ -151,7 +188,7 @@ function renderFocus() {
   const delta = deltas[index];
   const score = delta ? ' 本题 ' + (delta > 0 ? '+' : '') + delta + ' 比赛分。' : '';
   const buddyFeedback = graded && results[index] !== null ?
-    renderBuddyVerdict(results[index], !!exercise || note?.type === '计算') : '';
+    renderBuddyVerdict(results[index], !!exercise || notePracticeTrack(note) === 'calculation') : '';
   const review = graded ? '<p class="focus-feedback" role="status" data-right="' + results[index] + '"><strong>' +
     (results[index] === null ? '已先跳过。' : results[index] ? '答对了。' : '已加入错题复练。') + '</strong> ' +
     (results[index] === null ? '之后还能回来看这题。' : recallFeedback(key) + score) +
@@ -169,7 +206,7 @@ function renderFocus() {
   const sourceLink = note ? '查看对应知识卡' : '查看教师习题页';
   content.innerHTML = '<section class="focus-shell">' + top + progress +
     '<article class="focus-paper"><p class="focus-kicker">' +
-    (note ? note.type + ' · 第 ' + note.ch + ' 章' : '教师 PPT 原题 · 第 ' + escape(exercise.slide) + ' 页') +
+    (note ? (note.quizType || note.type) + ' · 第 ' + note.ch + ' 章' : '教师 PPT 原题 · 第 ' + escape(exercise.slide) + ' 页') +
     (!graded && recallOrder.includes(status) ? ' · ' + recallLabels[status] : '') + '</p>' +
     '<h1 tabindex="-1">' + escape(note ? note.q : exercise.title) + '</h1>' +
     (original ? '<div class="focus-original teacher-original">' + renderOriginalBlocks(original.question) + '</div>' : '') +

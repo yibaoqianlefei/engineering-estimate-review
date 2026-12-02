@@ -541,28 +541,26 @@ body.is-focusing { background-color:#efebf4; }
 }
 .home-hero { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); min-height:252px; color:#fff9ff;
   background:linear-gradient(112deg,#42266c,#593797); box-shadow:0 4px 0 #d0bfeb; border-radius:24px; }
-.home-hero[data-compact="true"] { grid-template-columns:minmax(0,1fr); min-height:0; }
 .home-hero-copy { position:relative; z-index:1; align-self:center; padding:clamp(1.3rem,4vw,2.65rem); }
 .home-hero h1 { margin:0 0 .65rem; font-size:clamp(2.3rem,4.5vw,4rem); letter-spacing:-.045em; line-height:1.13; }
 .home-hero-copy p { margin:0 0 1.05rem; color:#e5ddf0; }
 .home-hero-copy .home-course { margin-bottom:.6rem; font-weight:700; color:#c3b0db; }
-.home-start { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem .9rem; }
-.home-start .study-cta { min-height:50px; min-width:9.5rem; border:1px solid #ffda8a; color:#372255; background:#ffce73;
-  box-shadow:0 4px 0 #ce974c; font-size:1.03rem; }
-.home-start .study-cta:hover { color:#321c51; background:#ffdf98; }
-.home-start .study-cta:active { transform:translateY(3px); box-shadow:0 1px 0 #ce974c; }
-.home-start > span { color:#ded4eb; font-size:.9rem; }
 .home-preview { min-width:0; align-self:center; margin:1rem clamp(1rem,3vw,2rem) 1rem 0; padding:.75rem .95rem;
   border:1px solid #f1dbff3d; border-radius:17px; background:#30195146; }
-.home-preview h2 { margin:0 0 .21rem; color:#f3e6ff; font-size:.93rem; font-weight:700; }
-.home-preview ol { list-style:none; padding:0; margin:0; }
-.home-preview li { min-height:40px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
-  gap:.57rem; padding:.28rem 0; font-size:.9rem; line-height:1.36; }
-.home-preview li + li { border-top:1px solid #f1dbff33; }
-.home-preview small { color:#f1e0fb; font-size:.78rem; }
-.preview-number { display:grid; place-items:center; width:1.5rem; height:1.5rem; border-radius:50%;
-  background:#e8d1fa; color:#3d215e; font-size:.86rem; font-weight:750; }
-.home-preview li:first-child .preview-number { background:#ffce73; }
+.home-preview h2 { margin:0 0 .55rem; color:#f3e6ff; font-size:.93rem; font-weight:700; }
+.home-track-entry + .home-track-entry { margin-top:.7rem; }
+.home-track { display:flex; align-items:center; gap:.65rem; min-height:56px; padding:.38rem .58rem; border:1px solid #e9d7ff;
+  border-radius:12px; color:#3f2669; background:#f2e8ff; line-height:1.3; }
+.home-track[data-practice-track="calculation"] { background:#ffda96; border-color:#ffe5b4; color:#4b301f; }
+.home-track:hover { filter:brightness(1.06); text-decoration:none; }
+.home-track:focus-visible { outline-color:#ffda90; }
+.home-track-icon { display:grid; place-items:center; width:2rem; height:2rem; flex:none; border-radius:8px; background:#dfcffb; font-weight:800; }
+.home-track[data-practice-track="calculation"] .home-track-icon { background:#fff0ce; }
+.home-track strong, .home-track small { display:block; }
+.home-track-next { display:block; margin:.25rem .1rem 0; color:#f4e9ff; line-height:1.4; }
+.mastery-track { margin:1.1rem 0; }
+.mastery-track .home-section-head { margin-bottom:.5rem; }
+.mastery-track h2 small { color:var(--muted); font-size:.82em; font-weight:600; }
 .home-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(250px,.55fr); gap:clamp(.9rem,2vw,1.45rem); margin-top:1.35rem; }
 .home-main, .home-side { min-width:0; }
 .home-side { display:grid; gap:.9rem; align-content:start; }
@@ -725,10 +723,7 @@ html:has(body.is-focusing) { scroll-padding-bottom:5rem; }
   .home-hero-copy { padding:1.05rem 1rem 1.12rem; }
   .home-hero h1 { font-size:clamp(1.87rem,8.1vw,2.65rem); margin-bottom:.52rem; }
   .home-hero-copy p { margin-bottom:.72rem; }
-  .home-start { gap:.62rem; }
-  .home-start .study-cta { min-width:0; min-height:46px; padding-inline:.75rem; }
-  .home-preview { margin:0 .72rem .72rem; padding:.49rem .66rem; }
-  .home-preview li { min-height:35px; gap:.43rem; font-size:.85rem; }
+  .home-preview { margin:0 .72rem .72rem; padding:.55rem .66rem; }
   .study-buddies--home { --buddy-size:2.64rem; margin-top:.65rem; }
   .buddy-speech { padding:.36rem .48rem; font-size:.83rem; }
   .mastery-board-bottom { align-items:flex-start; flex-direction:column; }
