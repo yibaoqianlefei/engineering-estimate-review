@@ -1,0 +1,81 @@
+.icon-quest { border: 1.55px solid currentColor; border-radius: 4px; }
+.icon-quest::before { content: ''; position: absolute; inset: 3px 4px 4px 4px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(32deg) translate(-1px, -1px); }
+.home-study-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.quest-promo { background: #f7f1ff; border-color: #e5d8fa; }
+.math-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 13px; }
+.math-modes .math-tabs { margin: 0; }
+
+.quest-cover {
+  padding: clamp(23px, 4vw, 41px);
+  overflow: hidden;
+  color: #fff;
+  border-radius: 17px;
+  background: radial-gradient(ellipse at 87% 20%, #8a51ea, transparent 46%), linear-gradient(120deg, #321a89, #6033d6);
+  box-shadow: 0 10px 22px #452a9b22;
+}
+.quest-cover h1 { font-size: clamp(2rem, 3.9vw, 3.18rem); line-height: 1.14; letter-spacing: -.032em; }
+.quest-cover p { margin-top: 9px; color: #f1e9ff; line-height: 1.64; }
+.quest-cover-actions { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 17px; }
+.quest-cover-actions strong { color: #e8dcff; font-variant-numeric: tabular-nums; }
+.quest-nodes { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 16px; }
+.quest-node { min-width: 42px; min-height: 36px; border: 1px solid #f0dcff8f; border-radius: 8px; background: #4f2aab77; color: #fff; font-size: .88rem; font-weight: 740; }
+.quest-node:hover { background: #fff2; }
+.quest-node.pass { background: #9be5d4; color: #104b43; border-color: #d3fff4; }
+.quest-node.review, .quest-node.wait { background: #e0ccff; color: #40217b; border-color: #f0dfff; }
+.quest-node.repair { background: #ffe2ad; color: #633b0d; border-color: #fff0d6; }
+.quest-map-head { display: flex; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; align-items: baseline; margin: 22px 0 10px; }
+.quest-map-head h2 { font-size: clamp(1.17rem, 2.2vw, 1.53rem); }
+.quest-map-head p { color: var(--muted); font-size: .9rem; }
+.quest-map-head b { color: var(--ink); }
+.quest-map-head b:nth-child(2) { margin-left: 5px; }
+.quest-grid { display: grid; gap: 9px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.quest-level { min-width: 0; min-height: 73px; padding: 10px 11px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px; align-items: center; text-align: left; border-radius: 11px; }
+.quest-level:hover { border-color: #cfb7ef; background: #fdfaff; }
+.quest-page { border-radius: 7px; background: #eee5fc; color: #5b379f; padding: 5px 7px; font-size: .82rem; font-weight: 740; white-space: nowrap; }
+.quest-level-copy { display: grid; gap: 3px; min-width: 0; }
+.quest-level-copy strong { font-size: 1rem; line-height: 1.4; }
+.quest-level-copy > span { font-size: .865rem; color: var(--muted); line-height: 1.45; }
+.quest-badge { display: inline-block; padding: 4px 7px; border-radius: 6px; background: #f1ebf9; color: #5b4980; font-size: .79rem; font-weight: 710; white-space: nowrap; line-height: 1.4; }
+.quest-badge.pass { background: #e1f8ee; color: #176047; }
+.quest-badge.repair { background: #fff1dc; color: #865227; }
+.quest-badge.review, .quest-badge.test { background: #e8f4fe; color: #245d8c; }
+
+.quest-screen { width: min(100%, 920px); margin-inline: auto; }
+.quest-screen h1 { font-size: clamp(1.5rem, 3vw, 2.22rem); line-height: 1.22; margin: 7px 0 14px; letter-spacing: -.023em; }
+.quest-paper, .quest-result { padding: clamp(15px, 3vw, 27px); }
+.quest-source { padding: 8px 10px; background: #f8f3ff; border: 1px solid #e8dcf8; border-radius: 8px; margin-bottom: 14px; }
+.quest-source summary { cursor: pointer; color: var(--violet-deep); font-weight: 690; }
+.quest-source .quest-original { margin: 9px 0 0; background: #fff; }
+.quest-original { overflow: hidden; }
+.quest-problem h2, .quest-why h2 { font-size: 1.13rem; line-height: 1.48; margin-bottom: 7px; }
+.quest-problem .question-instruction { margin-bottom: 9px; }
+.quest-problem .quiz-options { grid-template-columns: 1fr; }
+.quest-feedback { margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: #f4edff; color: #513789; font-size: .94rem; line-height: 1.63; }
+.quest-feedback.right { background: #eaf8ef; color: #1b5941; }
+.quest-feedback.retry { background: #fff2df; color: #704821; }
+.quest-feedback strong { display: block; }
+.quest-model-note { color: #73512d; line-height: 1.6; font-size: .89rem; }
+.quest-model { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; color: #523d72; font-weight: 700; font-size: .92rem; }
+.quest-model select { max-width: 100%; min-width: 0; padding: 6px 26px 6px 8px; appearance: none; border: 1px solid #decef3; border-radius: 7px; color: var(--text); background: linear-gradient(45deg, transparent 50%, #654b94 50%) calc(100% - 14px) 50%/5px 5px no-repeat, linear-gradient(135deg, #654b94 50%, transparent 50%) calc(100% - 9px) 50%/5px 5px no-repeat, #fcfaff; }
+.quest-number-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 184px), 1fr)); gap: 8px; margin: 13px 0; }
+.quest-number-grid label { display: grid; gap: 5px; align-content: start; color: #4a3965; font-size: .88rem; font-weight: 700; }
+.quest-number-grid .number-answer { display: block; width: 100%; }
+.quest-why { border-top: 1px solid var(--line); padding-top: 10px; }
+.quest-why fieldset { display: grid; gap: 5px; min-width: 0; margin: 8px 0; padding: 0; border: 0; }
+.quest-why legend { padding: 0; margin-bottom: 5px; font-weight: 680; color: var(--text); }
+.quest-why .exam-option { margin: 0; }
+#quest-completion { color: var(--muted); font-size: .87rem; }
+.quest-result > p { color: var(--muted); line-height: 1.65; }
+.quest-result-details { margin-top: 15px; padding: 11px 13px; background: #f9f5ff; border: 1px solid #eee4fa; border-radius: 7px; color: var(--text); line-height: 1.65; }
+.quest-result-details ul { padding: 0 0 0 1.15em; margin: 2px 0 8px; }
+.quest-result-details li { padding: 4px 0; }
+.quest-result-details li b { display: block; }
+.quest-result-details li.retry { color: #81502a; }
+
+@media (max-width: 850px) { .quest-grid { grid-template-columns: 1fr; } }
+@media (max-width: 690px) {
+  .home-study-links { grid-template-columns: 1fr; }
+  .quest-cover { padding: 19px; }
+  .quest-level { padding-inline: 8px; }
+  .quest-level-copy > span { font-size: .83rem; }
+}

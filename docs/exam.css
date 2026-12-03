@@ -1,0 +1,51 @@
+.exam-home-banner { display: flex; justify-content: space-between; align-items: center; gap: 13px; padding: 13px 16px; margin-top: 17px; }
+.exam-home-banner h2 { font-size: 1.08rem; margin-bottom: 4px; }
+.exam-home-banner p { color: var(--muted); font-size: .87rem; line-height: 1.5; }
+.exam-home-banner p span { display: inline-block; margin-left: 7px; color: var(--violet-deep); font-weight: 710; }
+.exam-home-banner button { flex: none; }
+.exam-title { display: flex; align-items: end; gap: 12px; justify-content: space-between; }
+.exam-intro { display: grid; align-items: start; justify-items: start; gap: 16px; padding: clamp(17px, 3vw, 30px); }
+.exam-intro h2 { font-size: 1.32rem; }
+.exam-intro p { color: var(--muted); line-height: 1.6; }
+.exam-distribution, .exam-tabs { width: 100%; max-width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.exam-distribution div, .exam-tab { display: grid; gap: 4px; text-align: left; line-height: 1.4; padding: 10px 13px; }
+.exam-distribution div { border: 1px solid #eae1fa; border-radius: 9px; background: #fbf8ff; }
+.exam-distribution b, .exam-tab strong { color: var(--violet-deep); }
+.exam-distribution span, .exam-tab span { color: var(--muted); font-size: .85rem; }
+.exam-tab[aria-current="true"], .exam-tab:hover { background: var(--lilac); border-color: #dccef4; }
+.exam-tabs { margin-bottom: 15px; }
+.exam-paper { display: grid; gap: 11px; }
+.exam-question { padding: clamp(15px, 2.7vw, 26px); }
+.exam-question h2 { font-size: 1.17rem; margin-bottom: 12px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.exam-question h2 span { color: var(--muted); font-size: .85rem; font-weight: 550; }
+.exam-field { display: grid; gap: 6px; margin: 9px 0 13px; font-weight: 670; color: #51416b; }
+.exam-field textarea, .exam-field input, .self-score input { width: min(100%, 745px); border: 1px solid #ded4f0; border-radius: 8px; background: #fcfaff; color: var(--ink); padding: 8px 10px; font: inherit; line-height: 1.55; }
+.exam-field input { width: min(100%, 400px); }
+.exam-field textarea { resize: vertical; }
+.numeric-fields { display: flex; flex-wrap: wrap; gap: 7px 16px; }
+.numeric-fields .number-answer { display: block; margin-top: 5px; }
+.exam-option { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #e5dcf2; border-radius: 8px; min-height: 42px; cursor: pointer; line-height: 1.5; }
+.exam-option:has(input:checked) { border-color: #a588e0; background: #f4edff; }
+.exam-option input { accent-color: var(--violet); }
+.exam-short-title { font-size: 1.08rem; font-weight: 730; }
+.exam-result { padding: 16px 19px; margin-bottom: 12px; }
+.exam-result h2 { font-size: 1.2rem; margin-bottom: 5px; }
+.exam-result p, #exam-score span { color: var(--muted); font-size: .89rem; line-height: 1.5; }
+#exam-score { display: grid; gap: 5px; margin-top: 8px; }
+#exam-score strong { color: var(--violet-deep); font-size: 1.15rem; }
+.exam-reference { padding: 12px 14px; margin-top: 14px; border: 1px solid #eadcf5; border-radius: 8px; background: #faf5ff; color: var(--text); }
+.exam-reference.correct-source { background: #effaf4; border-color: #d9eee1; }
+.exam-reference h3 { display: flex; gap: 10px; align-items: baseline; font-size: 1rem; margin-bottom: 8px; }
+.exam-reference h3 span { color: var(--muted); font-size: .83rem; }
+.self-score { display: flex; gap: 8px; align-items: center; margin-top: 11px; }
+.self-score input { width: 70px; }
+.exam-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 15px; margin-top: 13px; }
+.exam-actions > span { flex: 1; color: var(--muted); }
+.exam-actions > p { flex-basis: 100%; color: var(--muted); font-size: .89rem; }
+@media (max-width: 560px) {
+  .exam-home-banner { padding: 10px; }
+  .exam-home-banner p span { display: block; margin-left: 0; }
+  .exam-title { align-items: start; }
+  .exam-title .tag { max-width: 44%; }
+  .exam-distribution, .exam-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

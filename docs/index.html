@@ -2,80 +2,91 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <meta name="cost-study-hosting" content="static">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="工程造价复习资料，涵盖按章知识卡、原图查阅、易错点审计和自测。">
-  <title>马韶涵 &amp; 刘俊飞 · 工程估价备考赛</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="study-data.js" defer></script>
-  <script src="exercises.js" defer></script>
-  <script src="teacher-original.js" defer></script>
-  <script src="sound.js" defer></script>
-  <script src="buddies.js" defer></script>
-  <script src="mastery.js" defer></script>
-  <script src="pages-mock.js" defer></script>
-  <script src="pages-backup.js" defer></script>
-  <script src="pages-api.js" defer></script>
-  <script src="race.js" defer></script>
-  <script src="focus.js" defer></script>
-  <script src="mock.js" defer></script>
-  <script src="transfer.js" defer></script>
-  <script src="app.js" defer></script>
+  <meta name="description" content="每天做一组工程造价小挑战，按原文背诵、理解和练习计算题。">
+  <meta name="theme-color" content="#f7f6fc">
+  <title>工程造价复习</title>
+  <link rel="stylesheet" href="study.css?v=c3c4fd2fe0e2">
+  <link rel="stylesheet" href="practice.css?v=25f6a73f25a7">
+  <link rel="stylesheet" href="exam.css?v=04f26f46770e">
+  <link rel="stylesheet" href="coaching.css?v=c90dbaa6eca6">
+  <link rel="stylesheet" href="quest.css?v=90187e00ca60">
+  <link rel="stylesheet" href="memory-coach.css?v=4a43c14797fa">
+  <script defer src="profiles.js?v=64923fb74830"></script>
+  <script defer src="assets/word-data.js?v=48373693a59a"></script>
+  <script defer src="assets/slides-data.js?v=1ca030a501e6"></script>
+  <script defer src="practice-data.js?v=12712fef07de"></script>
+  <script defer src="practice.js?v=e2ff4f59c350"></script>
+  <script defer src="exam.js?v=3643e39f1a4e"></script>
+  <script defer src="mastery.js?v=4b690707ae41"></script>
+  <script defer src="tutor.js?v=2900e7994c16"></script>
+  <script defer src="quest-data.js?v=30ae7bee2b22"></script>
+  <script defer src="quest.js?v=d03b0ad74fba"></script>
+  <script defer src="memory-coach-data.js?v=7ec57b18c97e"></script>
+  <script defer src="memory-coach.js?v=78406c0abef7"></script>
+  <script defer src="study.js?v=e45496a44016"></script>
 </head>
 <body>
-  <a class="skip" href="#main" hidden>跳到复习内容</a>
-  <p id="load-status" class="load-status" role="status">正在载入备考赛…</p>
+  <a class="skip" href="#main">跳到学习内容</a>
+  <section id="profile-gate" aria-labelledby="profile-gate-title">
+    <div class="gate-panel">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h1 id="profile-gate-title">工程造价双人训练场</h1>
+      <p>输入姓名，进入自己的复习进度。</p>
+      <form id="profile-form">
+        <label class="sr-only" for="profile-name">姓名</label>
+        <input id="profile-name" type="text" autocomplete="off" maxlength="12" required placeholder="输入姓名">
+        <button class="primary" type="submit">进入训练场</button>
+        <p id="profile-message" role="status"></p>
+      </form>
+    </div>
+  </section>
+  <aside class="rail" id="rail" aria-label="学习导航" hidden>
+    <button class="brand" data-view="practice" type="button">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>工程造价</strong><small>复习笔记</small></span>
+    </button>
+    <nav class="primary-nav" aria-label="学习方式">
+      <button class="nav-button" data-view="practice" type="button"><span class="icon icon-practice" aria-hidden="true"></span>学习训练场</button>
+      <button class="nav-button" data-view="quest" type="button"><span class="icon icon-quest" aria-hidden="true"></span>计算闯关</button>
+      <button class="nav-button" data-view="mastery" type="button"><span class="icon icon-card" aria-hidden="true"></span>考前背会</button>
+      <button class="nav-button" data-view="coach" type="button"><span class="icon icon-book" aria-hidden="true"></span>带背与理解</button>
+      <button class="nav-button" data-view="exam" type="button"><span class="icon icon-exam" aria-hidden="true"></span>考前模拟卷</button>
+      <button class="nav-button" data-view="read" type="button"><span class="icon icon-book" aria-hidden="true"></span>资料原文</button>
+      <button class="nav-button" data-view="recall" type="button"><span class="icon icon-card" aria-hidden="true"></span>背诵自测</button>
+      <button class="nav-button" data-view="math" type="button"><span class="icon icon-calc" aria-hidden="true"></span>计算练习</button>
+    </nav>
+    <nav class="chapter-nav" aria-label="Word 章节目录">
+      <h2>章节目录</h2>
+      <div id="chapter-nav"></div>
+    </nav>
+    <div class="rail-footer"><span class="local-indicator" aria-hidden="true"></span>进度保存在当前浏览器</div>
+  </aside>
   <div class="workspace" hidden>
-    <aside class="sidebar" aria-label="网站导航">
-      <a class="brand" href="#race"><span class="brand-mark" aria-hidden="true">✓</span><span>一起学 <small>马韶涵 &amp; 刘俊飞</small></span></a>
-      <nav class="site-nav" aria-label="复习功能">
-        <a class="nav-item" href="#race"><span aria-hidden="true">⌂</span>学习桌</a>
-        <a class="nav-item" href="#mastery"><span aria-hidden="true">✓</span>掌握清单</a>
-        <a class="nav-item" href="#exercises"><span aria-hidden="true">✎</span>教师习题</a>
-        <a class="nav-item" href="#mock"><span aria-hidden="true">▤</span>模拟卷</a>
-        <details class="nav-more"><summary class="nav-item"><span aria-hidden="true">＋</span>资料</summary>
-          <div class="nav-more-links">
-            <a class="nav-item" href="#study">知识卡</a>
-            <a class="nav-item" href="#quiz">章内自测</a>
-            <a class="nav-item" href="#audit">资料审计</a>
-            <a class="nav-item" href="#sources">原图索引</a>
-            <a class="nav-item" href="#transfer">数据迁移</a>
-          </div>
-        </details>
-      </nav>
-      <nav class="sidebar-chapters" aria-label="知识卡章节">
-        <p class="nav-label chapter-label">章节目录</p>
-        <div id="chapter-nav"></div>
-      </nav>
-      <div class="progress-card">
-        <div><strong>知识卡熟悉度</strong><span id="progress-text"></span></div>
-        <progress id="progress" value="0" max="1" aria-label="知识卡熟悉度"></progress>
-        <small>按所选姓名保存在当前浏览器</small>
+    <header class="topbar">
+      <div class="topbar-start">
+        <button type="button" class="menu" aria-controls="rail" aria-expanded="false" aria-label="打开章节导航">☰</button>
+        <span id="breadcrumb">学习训练场</span>
       </div>
-    </aside>
-    <main id="main" tabindex="-1">
-      <div class="topbar">
-        <div class="crumb"><strong id="current-page">学习桌</strong></div>
-        <div class="search" role="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索知识卡、习题或原图" aria-label="搜索知识卡、习题或原图"><button id="search-clear" class="search-clear" type="button" aria-label="清除搜索" hidden>×</button><kbd aria-hidden="true">/</kbd></div>
-        <div class="topbar-actions"><span id="sound-slot"></span><form class="player-menu" data-pages-logout><span><strong id="player-label"></strong><small id="score-label"></small></span><button class="button" type="submit">换人</button></form></div>
-      </div>
-      <div class="main-inner">
-        <section class="hero" id="hero">
-          <div class="hero-copy">
-            <h1>背诵与理解</h1>
-            <p class="hero-desc" id="study-summary"></p>
-            <div class="hero-actions"><a class="primary" href="#exercises">练教师习题</a><a class="hero-secondary" href="#quiz">开始自测</a></div>
-          </div>
-        </section>
-        <section id="content" aria-label="当前资料"></section>
-        <p id="sync-status" class="sync-status" role="status" hidden></p>
-        <footer>工程造价复习资料 · 依据「背诵理解」截图、教师课件与习题 PPT 整理 <a href="#transfer">备份学习记录</a> · 公开版，进度保存在当前浏览器</footer>
-      </div>
-    </main>
+      <div class="profile-tools"><form id="search-form" class="search" role="search">
+        <label class="sr-only" for="search-input">搜索原文关键词</label>
+        <span class="icon icon-search" aria-hidden="true"></span>
+        <input id="search-input" type="search" placeholder="搜索原文关键词…" autocomplete="off">
+        <kbd title="键盘快捷键">/</kbd>
+      </form><button id="profile-switch" type="button" class="secondary" title="切换学习者" aria-label="切换学习者"><img alt="" width="25" height="25"><span></span></button></div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer class="sources" aria-label="源文件">
+      <span>原始资料</span>
+      <a href="assets/review-source.docx" download="背诵理解整理（工程造价）.docx">Word 原稿</a>
+      <a href="assets/calculation-source.pptx" download="工程估价A-计算题.pptx">计算题课件</a>
+    </footer>
   </div>
-  <dialog id="image-dialog" aria-labelledby="image-title">
-    <div class="dialog-top"><div><strong id="image-title"></strong><p id="image-topic"></p></div><div class="dialog-controls"><button id="image-zoom" class="button" type="button" aria-pressed="false">原始大小</button><button id="image-close" class="button" type="button" autofocus>关闭</button></div></div>
-    <div class="image-stage" tabindex="0" role="region" aria-label="原图预览"><img id="full-image" alt=""></div>
-    <div class="dialog-actions"><button id="image-prev" class="button" type="button">上一张</button><a id="image-original" target="_blank" rel="noopener">单独打开原图</a><button id="image-next" class="button" type="button">下一张</button></div>
+  <dialog id="slide-dialog" aria-labelledby="slide-dialog-title">
+    <div class="dialog-head"><h2 id="slide-dialog-title">课件放大浏览</h2><button class="secondary" data-action="close-slide" type="button" autofocus>关闭</button></div>
+    <div id="slide-full" class="full-slide"></div>
   </dialog>
+  <noscript>请启用 JavaScript 以查看原文和使用背诵自测。</noscript>
 </body>
 </html>
