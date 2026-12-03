@@ -9,28 +9,6 @@ const rail = document.querySelector('#rail');
 const menu = document.querySelector('.menu');
 const dialog = document.querySelector('#slide-dialog');
 const progressKey = 'engineering-cost-notebook-v1';
-const tips = {
-  c1s1: '先记三项的关键词：建筑、安装、设备及工器具。再按原文补全名称。',
-  c1s2: '先写两类共有的“建设投资＋建设期利息”，再给生产性建设项目总投资补上“铺底流动资金”。',
-  c1s3: '先把固定资产投资、流动资产投资各写一列，再单独默写工程造价的五项构成。',
-  c2s1: '把原文按“设想、选择、评估、决策”和“设计、施工、竣工验收、投入生产”分两段接着背。',
-  c2s2: '先按箭头默写阶段，再遮住表格右列，逐个回想对应的计价文件。',
-  c4s2: '从“分项工程”起，按箭头逐级往上默写，最后核对有没有漏掉单位工程或单项工程。',
-  c4s3: '先对照“单项工程”和“单位工程”能否独立发挥效益，再按原文背分部和分项的划分依据。',
-  c4s4: '先把五个层次排好，再逐个补含义。最后回看“单位工程”和“分项工程”两行。',
-  c5s1: '两套划分分开默写。先写各自前面的项目，最后一起检查两套都有的“规费＋税金”。',
-  c5s2: '依次想“工资、奖金、津贴、加班、特殊情况”，再回原文补全五项名称。',
-  c5s3: '先背四个费用名称，再把原价、运杂、损耗、采购保管按原文顺序默写一遍。',
-  c5s4: '先记一个台班按 8h 计算，再按原文列机械台班单价的各项费用。',
-  c5s5: '先背三类规费，再展开社会保险费下的五项。',
-  c5s8: '看到“其他项目费”，先回想“暂列、计日、总包、暂估”，再补全四个原名。',
-  c6s4: '先写“内陆、目的地、装运港”，再分别对照原文括号里的价格名称。',
-  c6s5: '先默写 FOB 价、国际运费、运输保险费这三项，再接着背后面的费用。',
-  c7s1: '按“土地、项目建设、未来企业生产”三个对象回想完整名称。',
-  c8s2: '只遮住“表头结构”这一行，按“编号、项目名称、计量单位”起头，再补后面的组和组内字段。',
-  c8s7: '沿“全国统一、行业、地方、企业”的顺序回想四个定额名称。',
-};
-
 const tabNames = { all: '全部原文', memory: '背诵内容', blue: '理解内容' };
 const viewNames = { practice: '学习训练场', quest: '计算闯关', mastery: '考前背会', coach: '带背与理解', exam: '考前模拟卷', read: '资料原文', recall: '背诵自测', math: '计算练习', search: '搜索原文' };
 const partText = parts => parts.map(([text]) => text).join('');
@@ -110,8 +88,7 @@ function masteryPoints(section) {
 function tipFor(section) {
   const guide = window.MEMORY_COACH[section.id];
   if (!guide) return '';
-  const tip = tips[section.id] ?? guide.groups[0].method;
-  return `<details class="tip"><summary>背诵技巧</summary><p>${escapeHtml(tip)}</p><button type="button" class="secondary quiet" data-view="coach" data-coach-id="${section.id}">跟背本节</button></details>`;
+  return `<details class="tip"><summary>${escapeHtml(guide.name)}</summary><p>${escapeHtml(guide.groups.map(group => group.verse).join(' '))}</p><button type="button" class="secondary quiet" data-view="coach" data-coach-id="${section.id}" data-coach-continuous>用画面跟背本节</button></details>`;
 }
 
 function tonalType(section) {
