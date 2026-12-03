@@ -56,7 +56,7 @@ try {
 
 const drafts = new Map();
 const mathDrafts = new Map();
-const state = { view: 'practice', chapter: chapters[0].id, filter: 'all', recallChapter: 'all', recall: 0, revealed: false, slide: 0, mathMode: 'original', fromQuest: false };
+const state = { view: 'practice', chapter: chapters[0].id, filter: 'all', recallChapter: 'all', recall: 0, revealed: false, recallHint: false, slide: 1, mathMode: 'guided', fromQuest: false };
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -126,10 +126,15 @@ function renderNav() {
     else button.removeAttribute('aria-current');
   }
   document.querySelector('#breadcrumb').textContent = viewNames[state.view];
-  document.querySelector('#chapter-nav').innerHTML = chapters.map((chapter, index) => `
-    <button type="button" class="chapter-button" data-chapter="${chapter.id}"${state.view === 'read' && state.chapter === chapter.id ? ' aria-current="location"' : ''}>
+  const chapterNav = document.querySelector('#chapter-nav');
+  if (!chapterNav.children.length) chapterNav.innerHTML = chapters.map((chapter, index) => `
+    <button type="button" class="chapter-button" data-chapter="${chapter.id}">
       <span aria-hidden="true">${String(index + 1).padStart(2, '0')}</span><span>${escapeHtml(chapterName(chapter))}</span>
     </button>`).join('');
+  for (const button of chapterNav.children) {
+    if (state.view === 'read' && state.chapter === button.dataset.chapter) button.setAttribute('aria-current', 'location');
+    else button.removeAttribute('aria-current');
+  }
 }
 
 function progressCard() {
@@ -213,13 +218,15 @@ function renderRecall() {
           <h2 tabindex="-1" id="recall-question">${escapeHtml(partText(section.heading))}</h2>
           <label class="sr-only" for="recall-draft">默写区</label>
           <textarea id="recall-draft" spellcheck="false" placeholder="可在这里默写，也可以直接口述。">${escapeHtml(drafts.get(section.id) ?? '')}</textarea>
-          ${tipFor(section)}
+          ${!state.revealed ? window.renderStudyHints(section.id, escapeHtml) : ''}
           <div class="recall-actions">
             <button class="primary" type="button" data-action="reveal" aria-expanded="${state.revealed}" aria-controls="recall-answer">${state.revealed ? '收起原文' : '查看原文'}</button>
-            ${state.revealed ? `<button class="secondary" type="button" data-action="mark">${done ? '取消已背会' : '标记已背会'}</button>` : ''}
+            ${state.revealed ? (state.recallHint ? '<button class="secondary" type="button" data-action="recall-retry">收起提示再测</button>'
+              : `<button class="secondary" type="button" data-action="mark">${done ? '取消已背会' : '标记已背会'}</button>`) : ''}
             ${done ? '<span class="marked" role="status">已背会</span>' : ''}
           </div>
           <div class="answer" id="recall-answer" ${state.revealed ? '' : 'hidden'}>${state.revealed ? `<h3>原文背诵内容</h3>${sectionBody(section, 'memory')}` : ''}</div>
+          <button class="result source-shortcut" type="button" data-view="coach" data-coach-id="${section.id}" data-coach-continuous>跟着技巧连背本节</button>
           <button class="result source-shortcut" data-result="${section.id}" type="button">在资料原文中查看这一节</button>
         </div>
         <div class="pager">
@@ -372,6 +379,8 @@ function render() {
 
 function closeMenu() {
   rail.classList.remove('open');
+  document.body.classList.remove('menu-lock');
+  document.querySelector('#rail-scrim').hidden = true;
   menu.setAttribute('aria-expanded', 'false');
   menu.setAttribute('aria-label', '打开章节导航');
 }
@@ -437,7 +446,7 @@ document.addEventListener('click', event => {
   if (!control) return;
   const { view, chapter, filter, jump, result, action, slide } = control.dataset;
   if (view) {
-    if (view === 'coach' && control.dataset.coachId) coach.open(control.dataset.coachId, control.dataset.coachLane);
+    if (view === 'coach' && control.dataset.coachId) coach.open(control.dataset.coachId, control.dataset.coachLane, control.hasAttribute('data-coach-continuous'));
     if (view === 'math') {
       state.fromQuest = false;
       if (control.hasAttribute('data-open-tutor')) state.mathMode = 'guided';
@@ -453,8 +462,16 @@ document.addEventListener('click', event => {
   if (filter) { state.filter = filter; renderRead(); main.querySelector(`.tabs [data-filter="${filter}"]`)?.focus({ preventScroll: true }); return; }
   if (result) { openSection(result); return; }
   if (slide !== undefined) { state.slide = Number(slide); renderMath(); main.querySelector('.slide-stage').scrollIntoView({ block: 'nearest' }); main.querySelector(`[data-slide="${slide}"]`)?.focus({ preventScroll: true }); return; }
-  if (action === 'reveal' || action === 'mark') {
-    if (action === 'reveal') state.revealed = !state.revealed;
+  if (action === 'reveal' || action === 'mark' || action === 'recall-retry') {
+    if (action === 'reveal') {
+      if (main.querySelector('.recall-hints[open]')) state.recallHint = true;
+      state.revealed = !state.revealed;
+      if (state.revealed) sound('page');
+    } else if (action === 'recall-retry') {
+      state.revealed = false;
+      state.recallHint = false;
+      drafts.delete(currentRecall()[state.recall].id);
+    }
     else {
       const { id } = currentRecall()[state.recall];
       if (completed.has(id)) completed.delete(id);
@@ -462,11 +479,13 @@ document.addEventListener('click', event => {
       storeCompletion();
     }
     renderRecall();
-    main.querySelector(`[data-action="${action}"]`)?.focus({ preventScroll: true });
+    main.querySelector(action === 'recall-retry' ? '#recall-draft' : `[data-action="${action}"]`)?.focus({ preventScroll: true });
   }
   if (action === 'prev-recall' || action === 'next-recall') {
     state.recall += action === 'next-recall' ? 1 : -1;
     state.revealed = false;
+    state.recallHint = false;
+    sound('page');
     renderRecall(); jumpTo('recall-question');
   }
   if (action === 'prev-slide' || action === 'next-slide') {
@@ -490,8 +509,30 @@ document.addEventListener('click', event => {
 menu.addEventListener('click', () => {
   if (rail.classList.contains('open')) { closeMenu(); return; }
   rail.classList.add('open');
+  document.body.classList.add('menu-lock');
+  document.querySelector('#rail-scrim').hidden = false;
   menu.setAttribute('aria-expanded', 'true');
   menu.setAttribute('aria-label', '收起章节导航');
+});
+
+document.querySelector('#rail-scrim').addEventListener('click', () => { closeMenu(); menu.focus(); });
+matchMedia('(max-width: 690px)').addEventListener('change', closeMenu);
+
+main.addEventListener('toggle', event => {
+  if (!event.target.matches('.recall-hints[open]')) return;
+  if (state.view === 'mastery') mastery.noteHint();
+  if (state.view === 'recall') state.recallHint = true;
+}, true);
+
+main.addEventListener('click', event => {
+  const button = event.target.closest('[data-reveal-word]');
+  if (!button) return;
+  const group = button.closest('.recall-hint-group');
+  const word = group.querySelector('li[hidden]');
+  if (!word) return;
+  word.hidden = false;
+  group.querySelector('[role="status"]').textContent = `提示词 ${word.textContent}`;
+  if (!group.querySelector('li[hidden]')) { button.textContent = '已揭完'; button.disabled = true; }
 });
 
 main.addEventListener('input', event => {
@@ -504,6 +545,7 @@ main.addEventListener('change', event => {
   state.recallChapter = event.target.value;
   state.recall = 0;
   state.revealed = false;
+  state.recallHint = false;
   renderRecall();
   main.querySelector('#recall-chapter').focus({ preventScroll: true });
 });
@@ -524,7 +566,7 @@ document.addEventListener('keydown', event => {
   if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !dialog.open && !event.target.matches('input, textarea, select, [contenteditable]')) {
     event.preventDefault(); search.focus();
   }
-  if (event.key === 'Escape') closeMenu();
+  if (event.key === 'Escape' && rail.classList.contains('open')) { closeMenu(); menu.focus(); }
 });
 
 const practice = window.createStudyPractice({
@@ -534,6 +576,8 @@ const practice = window.createStudyPractice({
   homeSummaries: () => ({ mastery: mastery.summary(), quest: quest.summary(), coach: coach.summary() }),
 });
 
+const sound = window.createStudySound();
+
 const exam = window.createStudyExam({
   main, escape: escapeHtml, slideQuestion: index => formatSlideBlocks(slides[index].blocks),
   slideSolution: index => formatSlideBlocks(slides[index].answer.length ? slides[index].answer : slides[index].blocks),
@@ -541,21 +585,21 @@ const exam = window.createStudyExam({
 });
 
 const mastery = window.createStudyMastery({
-  main, escape: escapeHtml, sections: recallSections, chapters, pointList: masteryPoints, renderTip: tipFor, readWord: openSection,
+  main, escape: escapeHtml, sections: recallSections, chapters, pointList: masteryPoints, renderTip: tipFor, readWord: openSection, sound,
 });
 
 const tutor = window.createStudyTutor({
-  main, escape: escapeHtml, originalBlocks: index => formatSlideBlocks(slides[index].blocks), showOriginal: solveOriginal,
+  main, escape: escapeHtml, originalBlocks: index => formatSlideBlocks(slides[index].blocks), showOriginal: solveOriginal, sound,
 });
 
 const quest = window.createCalculationQuest({
-  main, escape: escapeHtml, slides, original: index => formatSlideBlocks(slides[index].blocks), showGuide: openQuestGuide,
+  main, escape: escapeHtml, slides, original: index => formatSlideBlocks(slides[index].blocks), showGuide: openQuestGuide, sound,
 });
 
 const coach = window.createMemoryCoach({
   main, escape: escapeHtml, sections: allSections, pointsFor: masteryPoints,
   hasBlue: section => section.blocks.some(block => relevant(block, 'blue')),
-  renderBlue: section => sectionBody(section, 'blue'), readWord: openSection,
+  renderBlue: section => sectionBody(section, 'blue'), readWord: openSection, sound,
   checkSection: id => { goTo('mastery'); mastery.start(id, true); },
 });
 

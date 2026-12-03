@@ -7,25 +7,26 @@
   <meta name="description" content="每天做一组工程造价小挑战，按原文背诵、理解和练习计算题。">
   <meta name="theme-color" content="#f7f6fc">
   <title>工程造价复习</title>
-  <link rel="stylesheet" href="study.css?v=c3c4fd2fe0e2">
+  <link rel="stylesheet" href="study.css?v=8fb8ebd12ee2">
   <link rel="stylesheet" href="practice.css?v=25f6a73f25a7">
   <link rel="stylesheet" href="exam.css?v=04f26f46770e">
-  <link rel="stylesheet" href="coaching.css?v=c90dbaa6eca6">
+  <link rel="stylesheet" href="coaching.css?v=0e5a10a3d4a7">
   <link rel="stylesheet" href="quest.css?v=90187e00ca60">
-  <link rel="stylesheet" href="memory-coach.css?v=4a43c14797fa">
-  <script defer src="profiles.js?v=64923fb74830"></script>
+  <link rel="stylesheet" href="memory-coach.css?v=e393a0edf769">
+  <script defer src="profiles.js?v=4292333bd548"></script>
+  <script defer src="study-sound.js?v=e0da9470abc2"></script>
   <script defer src="assets/word-data.js?v=48373693a59a"></script>
   <script defer src="assets/slides-data.js?v=1ca030a501e6"></script>
   <script defer src="practice-data.js?v=12712fef07de"></script>
   <script defer src="practice.js?v=e2ff4f59c350"></script>
   <script defer src="exam.js?v=3643e39f1a4e"></script>
-  <script defer src="mastery.js?v=4b690707ae41"></script>
-  <script defer src="tutor.js?v=2900e7994c16"></script>
+  <script defer src="mastery.js?v=de658ad5cf26"></script>
+  <script defer src="tutor.js?v=3f42223c400a"></script>
   <script defer src="quest-data.js?v=30ae7bee2b22"></script>
-  <script defer src="quest.js?v=d03b0ad74fba"></script>
+  <script defer src="quest.js?v=dcf5a713b351"></script>
   <script defer src="memory-coach-data.js?v=7ec57b18c97e"></script>
-  <script defer src="memory-coach.js?v=78406c0abef7"></script>
-  <script defer src="study.js?v=e45496a44016"></script>
+  <script defer src="memory-coach.js?v=1ed80d24d8e6"></script>
+  <script defer src="study.js?v=4b1a760a2f56"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到学习内容</a>
@@ -43,6 +44,7 @@
     </div>
   </section>
   <aside class="rail" id="rail" aria-label="学习导航" hidden>
+    <div class="rail-scroll" tabindex="0" role="region" aria-label="学习入口与章节目录">
     <button class="brand" data-view="practice" type="button">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       <span><strong>工程造价</strong><small>复习笔记</small></span>
@@ -61,8 +63,11 @@
       <h2>章节目录</h2>
       <div id="chapter-nav"></div>
     </nav>
-    <div class="rail-footer"><span class="local-indicator" aria-hidden="true"></span>进度保存在当前浏览器</div>
+    </div>
+    <div class="rail-bottom"><button type="button" class="secondary" id="study-backup-open">备份与迁移</button>
+      <div class="rail-footer"><span class="local-indicator" aria-hidden="true"></span>进度保存在当前浏览器</div></div>
   </aside>
+  <div id="rail-scrim" hidden></div>
   <div class="workspace" hidden>
     <header class="topbar">
       <div class="topbar-start">
@@ -74,7 +79,7 @@
         <span class="icon icon-search" aria-hidden="true"></span>
         <input id="search-input" type="search" placeholder="搜索原文关键词…" autocomplete="off">
         <kbd title="键盘快捷键">/</kbd>
-      </form><button id="profile-switch" type="button" class="secondary" title="切换学习者" aria-label="切换学习者"><img alt="" width="25" height="25"><span></span></button></div>
+      </form><button id="study-sound-open" type="button" class="secondary sound-toggle" title="学习音效设置" aria-label="学习音效设置"><span class="sound-speaker" aria-hidden="true"></span></button><button id="profile-switch" type="button" class="secondary" title="切换学习者" aria-label="切换学习者"><img alt="" width="25" height="25"><span></span></button></div>
     </header>
     <main id="main" tabindex="-1"></main>
     <footer class="sources" aria-label="源文件">
@@ -86,6 +91,20 @@
   <dialog id="slide-dialog" aria-labelledby="slide-dialog-title">
     <div class="dialog-head"><h2 id="slide-dialog-title">课件放大浏览</h2><button class="secondary" data-action="close-slide" type="button" autofocus>关闭</button></div>
     <div id="slide-full" class="full-slide"></div>
+  </dialog>
+  <dialog id="study-sound-dialog" aria-labelledby="study-sound-title">
+    <div class="dialog-head"><h2 id="study-sound-title">学习音效</h2><form method="dialog"><button type="submit" class="secondary" aria-label="关闭音效设置">关闭</button></form></div>
+    <label class="sound-option"><input id="study-sound-enabled" type="checkbox">播放轻声反馈</label>
+    <label class="sound-option sound-volume" for="study-sound-volume">音量<input id="study-sound-volume" type="range" min="0" max="70" step="5" value="35"></label>
+    <div class="round-actions"><button type="button" class="secondary" data-preview-sound="page">试听翻页声</button><button type="button" class="secondary" data-preview-sound="success">试听完成音</button></div>
+  </dialog>
+  <dialog id="study-backup-dialog" aria-labelledby="study-backup-title">
+    <div class="dialog-head"><h2 id="study-backup-title">备份与迁移</h2><form method="dialog"><button type="submit" class="secondary" aria-label="关闭备份设置">关闭</button></form></div>
+    <p>当前学习者 <strong id="study-backup-person"></strong>。换浏览器、设备或网站版本时，用同一姓名登录后导入。</p>
+    <div class="round-actions"><button type="button" class="primary" id="study-backup-export">下载进度备份</button>
+      <button type="button" class="secondary" id="study-backup-pick">选择备份文件</button><input id="study-backup-file" type="file" accept=".json,application/json" hidden></div>
+    <div id="study-backup-preview" hidden><p id="study-backup-description"></p><p>导入会替换此学习者的当前进度。需要保留现有记录时，先下载一份。</p><button type="button" class="primary" id="study-backup-restore">确认导入并重新载入</button></div>
+    <p id="study-backup-message" role="status"></p>
   </dialog>
   <noscript>请启用 JavaScript 以查看原文和使用背诵自测。</noscript>
 </body>

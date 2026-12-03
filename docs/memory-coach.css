@@ -19,8 +19,6 @@
   43% { transform: translateY(-5px) rotate(-4deg); }
   72% { transform: translateY(-1px) rotate(1deg); }
 }
-.coach-sound { min-width: 70px; }
-.coach-sound[aria-pressed="true"] { background: #f0e9fd; color: var(--violet-deep); }
 .coach-list-head { display: flex; justify-content: space-between; align-items: center; gap: 7px; flex-wrap: wrap; margin: 19px 0 10px; }
 .coach-list-head > span { color: var(--muted); font-size: .88rem; }
 .coach-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
@@ -43,6 +41,21 @@
 .coach-raw { background: #fcfaff; border-left: 3px solid #d2b9ef; border-radius: 0 8px 8px 0; padding: 9px 11px; }
 .coach-raw h3 { font-size: .87rem; color: #675284; margin-bottom: 4px; }
 .coach-line { color: var(--text); line-height: 1.65; padding: 2px 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.coach-continuous-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; }
+.coach-continuous { display: grid; gap: 12px; margin-top: 10px; }
+.coach-pair { background: #fff; border: 1px solid #e9def6; border-radius: 11px; padding: clamp(10px, 2.5vw, 18px); }
+.coach-pair > h3 { color: var(--violet-deep); font-size: 1.05rem; margin-bottom: 4px; scroll-margin-top: 79px; }
+.coach-pair .secondary { margin-top: 11px; }
+.recall-hints { margin: 12px 0; border: 1px solid #e2d6f3; border-radius: 9px; background: #fdfaff; }
+.recall-hints summary { padding: 9px 11px; color: var(--violet-deep); cursor: pointer; font-weight: 700; }
+.recall-hint-inner { padding: 0 10px 9px; }
+.recall-hint-inner > p { color: var(--muted); font-size: .91rem; line-height: 1.55; margin: 0 0 8px; }
+.recall-hint-group { border-top: 1px solid #eadff5; padding: 6px 0 2px; }
+.recall-hint-group > div { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.recall-hint-group > div > strong { color: #50406b; }
+.recall-hint-group button { flex: none; }
+.recall-hint-group .coach-cues { margin: 0 0 4px; }
+.recall-hint-group .coach-cues:has(li:not([hidden])) { margin-top: 5px; }
 .coach-blue-source { margin-block: 9px; padding: 8px 10px; border: 1px solid #cee3f2; border-radius: 8px; background: #f1f9fe; }
 .coach-blue-source summary { color: var(--blue); font-weight: 700; cursor: pointer; }
 .coach-blue-source > div { margin-top: 7px; }
