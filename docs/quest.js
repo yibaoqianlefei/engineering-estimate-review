@@ -67,7 +67,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, so
   function newDraft(page, mode) {
     return mode === 'learn'
       ? { page, mode, step: 0, value: '', choice: null, hint: false, verdict: null }
-      : { page, mode, model: 0, values: [], reasons: [], work: '', seed: Number(day().slice(-2)),
+      : { page, mode, values: [], reasons: [], work: '', seed: Number(day().slice(-2)),
           nextDay: !!book.levels[page]?.passed?.some(date => date < day()) };
   }
 
@@ -158,7 +158,6 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, so
       <section class="card quest-paper">
         ${rawQuestion(level, true)}
         ${level.note ? `<p class="quest-model-note">${escape(level.note)}</p>` : ''}
-        ${level.models ? `<label class="quest-model">本次核对口径<select id="quest-model">${level.models.map((model, index) => `<option value="${index}" ${index === draft.model ? 'selected' : ''}>${escape(model.name)}</option>`).join('')}</select></label>` : ''}
         <label class="math-scratch" for="quest-work">计算过程<textarea id="quest-work" rows="3" maxlength="1000" placeholder="可在这里列式，也可以在纸上演算">${escape(draft.work)}</textarea></label>
         <div class="quest-number-grid">${level.fields.map((label, index) => `<label>${escape(label)}
           <input type="text" class="number-answer" data-quest-field="${index}" inputmode="decimal" maxlength="40" value="${escape(draft.values[index] ?? '')}"></label>`).join('')}</div>
@@ -176,8 +175,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, so
       redraw('.quest-why fieldset:last-child input');
       return;
     }
-    const expected = level.models?.[draft.model].results ?? level.results;
-    const numbers = expected.map((value, index) => numberMatches(draft.values[index], value));
+    const numbers = level.results.map((value, index) => numberMatches(draft.values[index], value));
     const reasoning = questionsFor(level, draft).map((question, index) => ({
       prompt: question.prompt,
       correct: question.options[draft.reasons[index]].text === question.correct,
@@ -190,7 +188,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, so
     record.lastFailure = !pass;
     delete book.drafts[level.page];
     book.current = null;
-    feedback = { page: level.page, pass, numbers, reasoning, model: draft.model };
+    feedback = { page: level.page, pass, numbers, reasoning };
     panel = 'result';
     save();
     redraw('#quest-title', true);
@@ -206,9 +204,8 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, so
       : earned === 'wait' ? '结果和理由都通过。明天再独立做一次，才记为掌握。'
         : earned === 'review' ? '今天再独立做一次，核对计算结果和理由。' : '先读错因，再回原题完整重做。';
     const notes = !repeat ? `<div class="quest-result-details">
-        ${level.models ? `<p class="quest-model-note">${escape(level.models[feedback.model].name)}</p>` : ''}
         <p><strong>计算结果</strong> ${numbers.filter(Boolean).length} / ${numbers.length}</p>
-        ${numbers.some(match => !match) ? `<ul>${level.fields.map((label, i) => numbers[i] ? '' : `<li>${escape(label)} 待复核</li>`).join('')}</ul>` : ''}
+        ${numbers.some(match => !match) ? `<ul>${level.fields.map((label, i) => numbers[i] ? '' : `<li>${escape(label)} · 核算值 ${escape(level.results[i])}</li>`).join('')}</ul>` : ''}
         <p><strong>关键理由</strong> ${reasoning.filter(item => item.correct).length} / ${reasoning.length}</p>
         <ul>${reasoning.map(item => `<li class="${item.correct ? 'right' : 'retry'}"><b>${escape(item.prompt)}</b>${escape(item.feedback)}</li>`).join('')}</ul>
       </div>` : '';
@@ -294,7 +291,6 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, so
       main.querySelector('#quest-feedback')?.remove();
       main.querySelector('[data-quest="check"]').disabled = !ready(byPage.get(draft.page).practice[draft.step], draft);
     } else if (field.id === 'quest-work') draft.work = field.value;
-    else if (field.id === 'quest-model') draft.model = Number(field.value);
     else if (field.dataset.questWhy !== undefined) draft.reasons[Number(field.dataset.questWhy)] = Number(field.value);
     else if (field.dataset.questField !== undefined) draft.values[Number(field.dataset.questField)] = field.value;
     else return;

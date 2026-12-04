@@ -55,8 +55,6 @@
 .quest-feedback.retry { background: #fff2df; color: #704821; }
 .quest-feedback strong { display: block; }
 .quest-model-note { color: #73512d; line-height: 1.6; font-size: .89rem; }
-.quest-model { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; color: #523d72; font-weight: 700; font-size: .92rem; }
-.quest-model select { max-width: 100%; min-width: 0; padding: 6px 26px 6px 8px; appearance: none; border: 1px solid #decef3; border-radius: 7px; color: var(--text); background: linear-gradient(45deg, transparent 50%, #654b94 50%) calc(100% - 14px) 50%/5px 5px no-repeat, linear-gradient(135deg, #654b94 50%, transparent 50%) calc(100% - 9px) 50%/5px 5px no-repeat, #fcfaff; }
 .quest-number-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 184px), 1fr)); gap: 8px; margin: 13px 0; }
 .quest-number-grid label { display: grid; gap: 5px; align-content: start; color: #4a3965; font-size: .88rem; font-weight: 700; }
 .quest-number-grid .number-answer { display: block; width: 100%; }

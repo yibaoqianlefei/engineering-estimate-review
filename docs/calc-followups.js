@@ -67,13 +67,13 @@ window.createCalcFollowups = ({ main, escape, draft, save, sound }) => {
   }
 
   function productionCapacity() {
-    return section('算式补充｜把课件算式算到金额',
-      '<p>按课件原解的时间口径计算。规模因子是 (45 ÷ 30)^0.81，价格因子是 1.20¹⁰。</p><p class="followup-equation">28,000 × (45 ÷ 30)^0.81 × 1.20¹⁰ ≈ 240,771.13 万元。</p><p>题干列出的造价指数期间是 1998–2008，原解按 2004 到 2014 的 10 年计算。</p>');
+    return section('算式补充｜写出已知金额和目标期系数',
+      '<p class="followup-equation">28,000 × (45 ÷ 30)^0.81 ≈ 38,885.88 万元（2004 年价格）。</p><p>2014 年金额为同价估算乘 2004–2014 的累计价格系数。题干的 1.20 属于 1998–2008，覆盖不了全部目标期。</p><details class="followup-answer"><summary>对照课件原解的附加假设</summary><p>若补充假设 2004–2014 每年的乘数都是 1.20，则 28,000 × (45 ÷ 30)^0.81 × 1.20¹⁰ ≈ 240,771.13 万元。</p></details>');
   }
 
   function comparable() {
     return section('算式核对｜差异系数取整前后',
-      '<p>五项分别配对相乘再相加，综合差异系数是 1.2067。</p><p class="followup-equation">中间取两位时，560 × 1.21＝677.60 元/m²。</p><p>中间保留 1.2067 时，最后保留两位为 675.75 元/m²。课件原解显示 677.8，按原解列出的乘法可复核为 677.60 元/m²。</p>');
+      '<p>五项分别配对相乘再相加，综合差异系数是 1.2067。</p><p class="followup-equation">按题干保留中间精度，560 × 1.2067＝675.752，取两位为 675.75 元/m²。</p><details class="followup-answer"><summary>对照课件原解的中间舍入</summary><p>课件把系数先取 1.21，实际乘积为 677.60 元/m²。课件打印的 677.8 与原解自己的算式不符。</p></details>');
   }
 
   function reserves() {
@@ -85,7 +85,7 @@ window.createCalcFollowups = ({ main, escape, draft, save, sound }) => {
       return [`第 ${i + 1} 年`, exponent, fmt(11025 * share), fmt(11025 * share * factor), fmt(10500 * share), fmt(10500 * share * factor)];
     });
     return section('核算补充｜分年列出两种价差口径',
-      `<p>工器具及生产家具费，题干给 1,500 万元，课件原解代入 1,000 万元。加上 5% 基本预备费后，静态投资分别为 11,025 和 10,500 万元。</p>
+      `<p>按题干的 1,500 万元及年中投入假定计算，静态投资为 11,025 万元，三年价差合计 2,043.80 万元。课件原解的 1,000 万元列在右侧供对照。</p>
       ${table('逐年价差（万元）', header, [...rows, ['合计价差', '—', '—', '2,043.80', '—', '1,946.47']])}
       <p>每年价差＝当年投入 × (1.07^涨价指数 − 1)。表中各年展示到两位，合计按各年未取整数值计算。</p>`);
   }
@@ -101,7 +101,7 @@ window.createCalcFollowups = ({ main, escape, draft, save, sound }) => {
     const questionTotal = beforeTax + taxFromQuestion;
     const answerTotal = beforeTax + taxFromAnswer;
     return section('原题核算｜两种税基分别算完整',
-      `<p>第 8 页问概算总价和平方米造价。第 9 页给出计算表，使用了另一种税基。两栏从各自税基一路算到底。</p>
+      `<p>第 8 页明确用人材机合计计税，按表中左栏核对。题干未给利润基数，利润沿用第 9 页的 A＋B。右栏供查看课件原解的差异。</p>
       ${table('教学楼概算双口径', ['计算项', '按第 8 页题干', '按第 9 页原解税基复算'], [
         ['人材机合计 A（元）', fmt(a), fmt(a)],
         ['企业管理费和规费 B（元）', fmt(b), fmt(b)],
@@ -124,7 +124,7 @@ window.createCalcFollowups = ({ main, escape, draft, save, sound }) => {
       return [`第 ${index + 1} 年`, fmt(start), fmt(loan), `(${fmt(start)} ＋ ${whole.format(loan)} ÷ 2) × 10%＝${fmt(interest)}`, fmt(opening)];
     });
     return section('原题补算｜把三年贷款利息逐年列出来',
-      `<p>课件列了通用公式。每年用期初本息加本年新借款的一半计息。期末余额加上全部新借款与当期利息，再带入下一年。</p>
+      `<p>题干未给每年具体借款时点。按课件均衡发放假定，每年用期初本息加本年借款的一半计息。期末余额加上全部新借款与当期利息，再带入下一年。</p>
       ${table('建设期贷款与利息（万元）', ['年份', '期初累计本息', '本年新借款', '利息算式', '期末本息'], rows)}
       <p class="followup-equation">三年利息合计＝30.00 ＋ 88.00 ＋ 161.80＝${fmt(sum)} 万元。</p>`);
   }
@@ -155,9 +155,9 @@ window.createCalcFollowups = ({ main, escape, draft, save, sound }) => {
     return section('原题补算｜把四个月应付款和实付款逐月列全',
       `<p>按课件条件，累计工程量比计划减少 25.58%，超过 15%。新全费用单价先取到分，得到 <strong>${fmt(newPrice)} 元/m³</strong>。</p>
       <p class="followup-equation">新单价＝19.69 × (1 ＋ 20.98% × 1.1) × (1 ＋ 7.5% × 1.2) × (1 ＋ 3.41%)。</p>
-      <p>如果前三月已按旧价签付，第 4 月应付加上前 ${whole.format(before)} m³ 的单价差，共 ${fmt(difference)} 元。第 4 月把当月款和补差合起来后，再扣本期保修金。</p>
-      ${tableFor(false)}
-      <details class="followup-answer"><summary>对照按新价统一归算的四个月金额</summary><p>这一栏把四个月的实际量都直接乘新价，适合核对最终应付总额。两个表的合计相同。</p>${tableFor(true)}</details>`);
+      <p>按题干要求，四个月全部实际工程量最终用新价。每月金额按新价先算应付，再扣 3% 保修金。</p>
+      ${tableFor(true)}
+      <details class="followup-answer"><summary>若前三月已按旧价签付，查看第四月调差</summary><p>这套表以第四月才确认新价为附加条件。第 4 月应付加上前 ${whole.format(before)} m³ 的单价差，共 ${fmt(difference)} 元。先合并当月款和补差，再扣保修金，两张表的合计相同。</p>${tableFor(false)}</details>`);
   }
 
   const pages = { 1: productionCapacity, 2: office, 3: comparable, 6: reserves, 8: classroom, 9: classroom, 10: loanInterest, 11: payment };

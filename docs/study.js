@@ -284,8 +284,29 @@ function slideBody(slide, reveal = false) {
   return `<div class="slide-body">${formatSlideBlocks(blocks)}${answer?.length ? `<details${reveal ? ' open' : ''}><summary>查看课件原解</summary>${formatSlideBlocks(answer)}</details>` : ''}</div>`;
 }
 
+const auditedPage = slideIndex => slideIndex === 8 ? 8 : slideIndex + 1;
+
+function auditedSolution(slideIndex) {
+  const audit = window.CALC_AUDIT[auditedPage(slideIndex)];
+  const { blocks, answer } = slides[slideIndex];
+  return `<p class="calc-audit-recap">${escapeHtml(audit.recap)}</p><details class="calc-audit-source"><summary>查看课件原解</summary>${formatSlideBlocks(answer.length ? answer : blocks)}</details>`;
+}
+
+function calculationAudit(slideIndex) {
+  const audit = window.CALC_AUDIT[auditedPage(slideIndex)];
+  return `<section id="calc-audit-current" class="calc-audit-current" aria-label="按题干核对" tabindex="-1">
+    <strong>${escapeHtml(audit.status)}</strong><p>${escapeHtml(audit.rule)}</p>
+    <details><summary>查看按题干核算的结果</summary><p>${escapeHtml(audit.recap)}</p></details>
+  </section>`;
+}
+
+function calculationAuditOverview() {
+  const articles = Object.entries(window.CALC_AUDIT);
+  return `<details class="calc-audit-overview"><summary>全部计算题审查（${articles.length} 题）</summary><div class="calc-audit-list">${articles.map(([page, audit]) => `<button class="secondary" type="button" data-slide="${Number(page) - 1}"><span>${escapeHtml(slides[Number(page) - 1].title)}</span><small>第 ${page}${page === '8' ? '–9' : ''} 页 · ${escapeHtml(audit.status)}</small></button>`).join('')}</div></details>`;
+}
+
 function principleBody(slideIndex) {
-  const page = slideIndex === 8 ? 8 : slideIndex + 1;
+  const page = auditedPage(slideIndex);
   const lesson = window.CALC_PRINCIPLES[page];
   if (!lesson) return '';
   return `<section class="principle-panel" aria-labelledby="principle-title">
@@ -310,6 +331,7 @@ function renderMath() {
     <div class="math-modes"><div class="tabs math-tabs" role="group" aria-label="计算学习方式">
       <button type="button" data-action="math-original" aria-pressed="${original}">课件原题</button><button type="button" data-action="math-principles" aria-pressed="${state.mathMode === 'principles'}">公式原理</button><button type="button" data-action="math-guided" aria-pressed="${guided}">老师带做</button>
     </div>${state.fromQuest ? '<button type="button" class="secondary quiet" data-view="quest">回到当前闯关</button>' : '<button type="button" class="secondary quiet" data-view="quest">进入计算闯关</button>'}</div>
+    ${calculationAuditOverview()}
     <div class="layout math-layout">
       <article class="card slide-paper">
         <div class="slide-controls"><span class="slide-page">课件第 ${state.slide + 1} / ${slides.length} 页</span>
@@ -317,6 +339,7 @@ function renderMath() {
           <button type="button" class="secondary" data-action="next-slide" ${state.slide + 1 < slides.length ? '' : 'disabled'}>下一页</button>
           ${original ? '<button type="button" class="secondary" data-action="zoom-slide">放大</button>' : ''}</div>
         </div>
+        ${calculationAudit(state.slide)}
         <div class="slide-stage${original ? '' : ' guided-stage'}" id="math-page-content" tabindex="-1">${original ? slideBody(slide) : guided ? tutor.render(state.slide) : principleBody(state.slide)}</div>
         ${original && state.slide !== 8 ? `<label class="math-scratch" for="math-draft">独立演算<textarea id="math-draft" spellcheck="false" maxlength="3000" rows="3" placeholder="写下计算基数、步骤和结果">${escapeHtml(mathDrafts.get(state.slide) ?? '')}</textarea></label>` : ''}
         ${tutor.renderFollowup(state.slide)}
@@ -493,7 +516,17 @@ document.addEventListener('click', event => {
   if (jump) { event.preventDefault(); jumpTo(jump); return; }
   if (filter) { state.filter = filter; renderRead(); main.querySelector(`.tabs [data-filter="${filter}"]`)?.focus({ preventScroll: true }); return; }
   if (result) { openSection(result); return; }
-  if (slide !== undefined) { state.slide = Number(slide); renderMath(); main.querySelector('.slide-stage').scrollIntoView({ block: 'nearest' }); main.querySelector(`[data-slide="${slide}"]`)?.focus({ preventScroll: true }); return; }
+  if (slide !== undefined) {
+    const fromAudit = control.closest('.calc-audit-overview');
+    state.slide = Number(slide);
+    renderMath();
+    if (fromAudit) jumpTo('calc-audit-current');
+    else {
+      main.querySelector('.slide-stage').scrollIntoView({ block: 'nearest' });
+      main.querySelector(`.slide-list [data-slide="${slide}"]`)?.focus({ preventScroll: true });
+    }
+    return;
+  }
   if (action === 'reveal' || action === 'mark' || action === 'recall-retry') {
     if (action === 'reveal') {
       if (main.querySelector('.recall-hints[open]')) state.recallHint = true;
@@ -616,7 +649,7 @@ document.addEventListener('keydown', event => {
 const practice = window.createStudyPractice({
   main, escape: escapeHtml, drawBlueprint, readWord: openSection, readSlide: openSlideAnswer,
   slideQuestion: index => formatSlideBlocks(slides[index].blocks),
-  slideSolution: index => formatSlideBlocks(slides[index].answer.length ? slides[index].answer : slides[index].blocks),
+  slideSolution: auditedSolution,
   homeSummaries: () => ({ mastery: mastery.summary(), quest: quest.summary(), coach: coach.summary() }),
 });
 
@@ -625,7 +658,7 @@ const sound = effect => { if (!studyFocused()) playStudySound(effect); };
 
 const exam = window.createStudyExam({
   main, escape: escapeHtml, slideQuestion: index => formatSlideBlocks(slides[index].blocks),
-  slideSolution: index => formatSlideBlocks(slides[index].answer.length ? slides[index].answer : slides[index].blocks),
+  slideSolution: auditedSolution,
   wordAnswer: id => sectionBody(allSections.find(section => section.id === id), 'memory'),
 });
 

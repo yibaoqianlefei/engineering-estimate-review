@@ -52,21 +52,9 @@
     return rows.map(index => table.rows[index].map(cell => cell.paragraphs.map(plain).join(' ')));
   }
 
-  function slideText(blocks) {
-    return blocks.flatMap(block => {
-      if (block.kind === 'table') return block.rows.flatMap(row => row.flatMap(cell => cell.text.map(plain)));
-      return block.text ? [plain(block.text)] : [];
-    }).join('\n');
-  }
-
-  function numeric(id, title, page, answerPage, fields) {
-    const source = window.CALC_SLIDES[answerPage - 1];
-    const contents = slideText([...source.blocks, ...source.answer]);
-    const checks = fields.map(([label, expression]) => {
-      const match = contents.match(expression);
-      if (!match) throw new Error(`Practice number absent from the PowerPoint source: ${id}`);
-      return { label, answer: match[1] };
-    });
+  function numeric(id, title, page, labels, answerPage = page) {
+    const { results } = window.CALC_AUDIT[page];
+    const checks = labels.map((label, index) => ({ label, answer: results[index] }));
     return { id, kind: 'numeric', title, page, answerPage, checks };
   }
 
@@ -107,9 +95,9 @@
       if (!text.includes(heading)) throw new Error(`Delivery term absent from paragraph ${index}`);
       return [heading, text.match(/（([^（）]+)）$/)[1]];
     })),
-    numeric('steel-unit-price', '螺纹钢材料单价', 5, 5, [['材料单价（元/t）', /材料单价为\s*([\d.]+)\s*元/]]),
-    numeric('office-estimate', '办公楼工程造价', 7, 7, [['工程造价（万元）', /工程造价[^\n]*=\s*([\d.]+)万元/]]),
-    numeric('classroom-area-price', '教学楼设计概算', 8, 9, [['概算造价', /\n(4,111,382)\s*\n/], ['平方米造价', /\n(734\.18)\s*(?:\n|$)/]]),
+    numeric('steel-unit-price', '螺纹钢材料单价', 5, ['材料单价（元/t）']),
+    numeric('office-estimate', '办公楼工程造价', 7, ['工程造价（万元）']),
+    numeric('classroom-area-price', '教学楼设计概算', 8, ['概算造价（元，保留两位）', '平方米造价（元/m²，保留两位）'], 9),
     pair('blue-pricing-types', '看看计价特点分别体现在哪里', 'c3s1', [36, 38, 40, 42].map((index, i) => [plain(sections.get(sectionTitles[i]).heading).slice(3), line(index, true).text]), true),
     pair('blue-campus', '把大学校区里的例子放回对应层次', 'c4s1', [46, 47, 48, 49, 50].map(index => splitLine(index, '：', true)), true),
     pair('blue-materials', '材料费的名称与蓝字说明', 'c5s3', [84, 85, 86].map(index => [line(index).text.replace(/：$/, ''), line(index, true).text]), true),

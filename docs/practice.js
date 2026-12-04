@@ -267,6 +267,7 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
         </div>`;
     }
     return `<div class="quiz-slide slide-body" aria-label="课件第 ${item.page} 页原题">${slideQuestion(item.page - 1)}</div>
+      ${item.page === 8 ? '<p class="question-instruction">利润的计算基数按第 9 页给出的利润算式，税基按题干计算。</p>' : ''}
       <div class="numeric-fields">${item.checks.map((check, index) => `<label class="number-label" for="practice-number-${index}">${escape(check.label)}
         <input class="number-answer" id="practice-number-${index}" data-practice-number="${index}" inputmode="decimal" maxlength="40" autocomplete="off" placeholder="输入计算结果" value="${escape(draft.numbers?.[index] ?? (index === 0 ? draft.number ?? '' : ''))}" ${reviewed ? 'readonly' : ''}></label>`).join('')}</div>`;
   }
@@ -275,7 +276,7 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
     if (item.kind === 'match') return `<dl class="match-result">${item.entries.map(([left, right]) => `<div><dt>${escape(left)}</dt><dd>${escape(right)}</dd></div>`).join('')}</dl>`;
     if (item.kind === 'order') return `<p>${item.items.map(escape).join(' → ')}</p>`;
     if (item.kind === 'blank') return `<p>${escape(item.before)}<strong>${escape(item.answer)}</strong>${escape(item.after)}</p>`;
-    return `<div class="quiz-slide slide-body" aria-label="课件第 ${item.answerPage} 页原解">${slideSolution(item.answerPage - 1)}</div>`;
+    return `<div class="quiz-slide slide-body" aria-label="课件第 ${item.answerPage} 页题干核算与原解">${slideSolution(item.answerPage - 1)}</div>`;
   }
 
   function renderRound() {
