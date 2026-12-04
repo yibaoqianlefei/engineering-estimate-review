@@ -139,7 +139,8 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, so
         <div class="round-actions">${finished
           ? `<button type="button" class="primary" data-quest="advance">${draft.step + 1 === level.practice.length ? '开始原题闭卷' : '过下一步'}</button>`
           : `<button type="button" class="primary" data-quest="check" ${ready(step, draft) ? '' : 'disabled'}>检查这一步</button>${step.hint && !draft.verdict ? '<button type="button" class="secondary" data-quest="hint">给个提示</button>' : ''}`}
-          <button type="button" class="secondary" data-quest="guide" data-page="${level.page}">看老师带做</button></div></div>
+          <button type="button" class="secondary" data-quest="guide" data-page="${level.page}">看老师带做</button>
+          <button type="button" class="secondary" data-quest="principles" data-page="${level.page}">看这一关的公式原理</button></div></div>
       </section>${warning()}</div>`;
   }
 
@@ -219,6 +220,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, so
         ${next && pass !== false ? `<button type="button" class="primary" data-quest="open" data-page="${next.page}">继续${state(next) === 'review' ? '复做' : '闯关'}</button>` : ''}
         ${pass === false || earned === 'review' ? '' : `<button type="button" class="${next ? 'secondary' : 'primary'}" data-quest="redo" data-page="${level.page}">再做一遍</button>`}
         <button type="button" class="secondary" data-quest="guide" data-page="${level.page}">看老师讲解</button>
+        <button type="button" class="secondary" data-quest="principles" data-page="${level.page}">看这一关的公式原理</button>
         <button type="button" class="secondary" data-quest="map">回计算闯关</button>
       </div>${warning()}</section>`;
   }
@@ -250,7 +252,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, so
     if (!control) return;
     const { quest: action, page, index } = control.dataset;
     if (action === 'open') { open(Number(page)); return; }
-    if (action === 'guide') { showGuide(Number(page) - 1); return; }
+    if (action === 'guide' || action === 'principles') { showGuide(Number(page) - 1, action === 'guide' ? 'guided' : 'principles'); return; }
     if (action === 'map') { panel = 'map'; redraw('#quest-title', true); return; }
     if (action === 'redo' || action === 'relearn') { open(Number(page), action === 'redo' ? 'verify' : 'learn'); return; }
     const draft = activeDraft();

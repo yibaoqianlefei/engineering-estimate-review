@@ -8,6 +8,7 @@ const search = document.querySelector('#search-input');
 const rail = document.querySelector('#rail');
 const menu = document.querySelector('.menu');
 const dialog = document.querySelector('#slide-dialog');
+const focusKey = `cost-study-focus:${window.StudyProfiles.name}`;
 const progressKey = 'engineering-cost-notebook-v1';
 const tips = {
   c1s1: '先记三项的关键词：建筑、安装、设备及工器具。再按原文补全名称。',
@@ -283,27 +284,42 @@ function slideBody(slide, reveal = false) {
   return `<div class="slide-body">${formatSlideBlocks(blocks)}${answer?.length ? `<details${reveal ? ' open' : ''}><summary>查看课件原解</summary>${formatSlideBlocks(answer)}</details>` : ''}</div>`;
 }
 
+function principleBody(slideIndex) {
+  const page = slideIndex === 8 ? 8 : slideIndex + 1;
+  const lesson = window.CALC_PRINCIPLES[page];
+  if (!lesson) return '';
+  return `<section class="principle-panel" aria-labelledby="principle-title">
+    <div class="principle-intro"><h2 id="principle-title" tabindex="-1">${escapeHtml(lesson.title)}</h2><p>${escapeHtml(lesson.idea)}</p></div>
+    <ol class="principle-list">${lesson.steps.map(({ name, expression, why, fromQuestion }, index) => `<li class="principle-card" id="principle-step-${index}" tabindex="-1">
+      <h3>${escapeHtml(name)}</h3><p class="principle-expression">${escapeHtml(expression)}</p>
+      <p>${escapeHtml(why)}</p><p class="principle-example"><strong>代入原题</strong>${escapeHtml(fromQuestion)}</p>
+    </li>`).join('')}</ol>
+    <div class="round-actions"><button type="button" class="primary" data-action="math-guided" data-math-work>回到老师带做</button><button type="button" class="secondary" data-action="math-original" data-math-work>打开课件原题</button></div>
+  </section>`;
+}
+
 function renderMath() {
   if (!slides.length) {
     main.innerHTML = `<header class="page-title"><h1>计算练习</h1></header><a class="primary" href="assets/calculation-source.pptx">打开计算题原课件</a>`;
     return;
   }
   const slide = slides[state.slide];
+  const original = state.mathMode === 'original';
   const guided = state.mathMode === 'guided';
   main.innerHTML = `<header class="page-title"><h1>计算练习</h1><p>工程估价A-计算题 · 共 ${slides.length} 页</p></header>
     <div class="math-modes"><div class="tabs math-tabs" role="group" aria-label="计算学习方式">
-      <button type="button" data-action="math-original" aria-pressed="${!guided}">课件原题</button><button type="button" data-action="math-guided" aria-pressed="${guided}">老师带做</button>
+      <button type="button" data-action="math-original" aria-pressed="${original}">课件原题</button><button type="button" data-action="math-principles" aria-pressed="${state.mathMode === 'principles'}">公式原理</button><button type="button" data-action="math-guided" aria-pressed="${guided}">老师带做</button>
     </div>${state.fromQuest ? '<button type="button" class="secondary quiet" data-view="quest">回到当前闯关</button>' : '<button type="button" class="secondary quiet" data-view="quest">进入计算闯关</button>'}</div>
     <div class="layout math-layout">
       <article class="card slide-paper">
         <div class="slide-controls"><span class="slide-page">课件第 ${state.slide + 1} / ${slides.length} 页</span>
           <div><button type="button" class="secondary" data-action="prev-slide" ${state.slide ? '' : 'disabled'}>上一页</button>
           <button type="button" class="secondary" data-action="next-slide" ${state.slide + 1 < slides.length ? '' : 'disabled'}>下一页</button>
-          ${guided ? '' : '<button type="button" class="secondary" data-action="zoom-slide">放大</button>'}</div>
+          ${original ? '<button type="button" class="secondary" data-action="zoom-slide">放大</button>' : ''}</div>
         </div>
-        <div class="slide-stage${guided ? ' guided-stage' : ''}">${guided ? tutor.render(state.slide) : slideBody(slide)}</div>
-        ${!guided && state.slide !== 8 ? `<label class="math-scratch" for="math-draft">独立演算<textarea id="math-draft" spellcheck="false" maxlength="3000" rows="3" placeholder="写下计算基数、步骤和结果">${escapeHtml(mathDrafts.get(state.slide) ?? '')}</textarea></label>` : ''}
-        <p class="slide-ref">${!guided && state.slide === 7 ? '<button type="button" class="secondary" data-slide="8">查看下一页原解</button> ' : ''}<a href="assets/calculation-source.pptx" download="工程估价A-计算题.pptx">下载计算题原课件</a></p>
+        <div class="slide-stage${original ? '' : ' guided-stage'}" id="math-page-content" tabindex="-1">${original ? slideBody(slide) : guided ? tutor.render(state.slide) : principleBody(state.slide)}</div>
+        ${original && state.slide !== 8 ? `<label class="math-scratch" for="math-draft">独立演算<textarea id="math-draft" spellcheck="false" maxlength="3000" rows="3" placeholder="写下计算基数、步骤和结果">${escapeHtml(mathDrafts.get(state.slide) ?? '')}</textarea></label>` : ''}
+        <p class="slide-ref">${original && state.slide === 7 ? '<button type="button" class="secondary" data-slide="8">查看下一页原解</button> ' : ''}<a href="assets/calculation-source.pptx" download="工程估价A-计算题.pptx">下载计算题原课件</a></p>
       </article>
       <aside class="side-stack"><section class="card side-card"><h3>课件目录</h3><nav class="slide-list" aria-label="课件目录">${slides.map((item, index) => `
         <button type="button" data-slide="${index}" ${state.slide === index ? 'aria-current="true"' : ''}><span class="slide-number">${String(index + 1).padStart(2, '0')}</span><span>${escapeHtml(item.title)}</span></button>`).join('')}</nav></section></aside>
@@ -372,7 +388,6 @@ function drawBlueprint(canvas, marks = []) {
 }
 
 function render() {
-  if (state.view !== 'practice') practice.leave();
   renderNav();
   ({ practice: practice.render, quest: quest.render, mastery: mastery.render, coach: coach.render, exam: exam.render, read: renderRead, recall: renderRecall, math: renderMath, search: renderSearch })[state.view]();
 }
@@ -383,6 +398,21 @@ function closeMenu() {
   document.querySelector('#rail-scrim').hidden = true;
   menu.setAttribute('aria-expanded', 'false');
   menu.setAttribute('aria-label', '打开章节导航');
+}
+
+const studyFocused = () => document.body.classList.contains('study-focus');
+
+function setStudyFocus(active) {
+  if (rail.classList.contains('open')) closeMenu();
+  document.body.classList.toggle('study-focus', active);
+  const label = active ? '退出专注' : '专注模式';
+  for (const button of document.querySelectorAll('[data-study-focus]')) {
+    button.setAttribute('aria-pressed', String(active));
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.querySelector('.focus-text').textContent = label;
+  }
+  try { sessionStorage.setItem(focusKey, active ? 'on' : 'off'); } catch { /* The toggle works until the page is closed. */ }
 }
 
 function goTo(view) {
@@ -429,9 +459,9 @@ function solveOriginal(index) {
   main.querySelector('.slide-stage')?.scrollIntoView({ block: 'start' });
 }
 
-function openQuestGuide(index) {
+function openQuestGuide(index, mode = 'guided') {
   state.slide = index;
-  state.mathMode = 'guided';
+  state.mathMode = mode;
   state.fromQuest = true;
   goTo('math');
 }
@@ -444,6 +474,7 @@ function storeCompletion() {
 document.addEventListener('click', event => {
   const control = event.target.closest('button, a[data-jump]');
   if (!control) return;
+  if (control.hasAttribute('data-study-focus')) { setStudyFocus(!studyFocused()); return; }
   const { view, chapter, filter, jump, result, action, slide } = control.dataset;
   if (view) {
     if (view === 'coach' && control.dataset.coachId) coach.open(control.dataset.coachId, control.dataset.coachLane, control.hasAttribute('data-coach-continuous'));
@@ -493,10 +524,12 @@ document.addEventListener('click', event => {
     renderMath();
     main.querySelector(`[data-action="${action}"]:not(:disabled), [data-action="zoom-slide"]`)?.focus({ preventScroll: true });
   }
-  if (action === 'math-original' || action === 'math-guided') {
-    state.mathMode = action === 'math-guided' ? 'guided' : 'original';
+  if (action === 'math-original' || action === 'math-guided' || action === 'math-principles') {
+    state.mathMode = action.slice('math-'.length);
     renderMath();
-    main.querySelector(`[data-action="${action}"]`)?.focus({ preventScroll: true });
+    if (control.dataset.formulaStep !== undefined) jumpTo(`principle-step-${control.dataset.formulaStep}`);
+    else if (control.hasAttribute('data-math-work')) jumpTo(state.mathMode === 'guided' ? 'tutor-step-title' : 'math-page-content');
+    else main.querySelector(`.math-tabs [data-action="${action}"]`)?.focus({ preventScroll: true });
   }
   if (action === 'zoom-slide') {
     const reveal = main.querySelector('.slide-stage details')?.open ?? false;
@@ -563,10 +596,12 @@ search.addEventListener('input', searchText);
 document.querySelector('#search-form').addEventListener('submit', event => { event.preventDefault(); searchText(); });
 dialog.addEventListener('close', () => { document.querySelector('#slide-full').replaceChildren(); });
 document.addEventListener('keydown', event => {
-  if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !dialog.open && !event.target.matches('input, textarea, select, [contenteditable]')) {
+  if (event.isComposing || document.querySelector('dialog[open]')) return;
+  if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !studyFocused() && !event.target.matches('input, textarea, select, [contenteditable]')) {
     event.preventDefault(); search.focus();
   }
   if (event.key === 'Escape' && rail.classList.contains('open')) { closeMenu(); menu.focus(); }
+  else if (event.key === 'Escape' && studyFocused()) { setStudyFocus(false); document.querySelector('#study-focus-toggle').focus({ preventScroll: true }); }
 });
 
 const practice = window.createStudyPractice({
@@ -576,7 +611,8 @@ const practice = window.createStudyPractice({
   homeSummaries: () => ({ mastery: mastery.summary(), quest: quest.summary(), coach: coach.summary() }),
 });
 
-const sound = window.createStudySound();
+const playStudySound = window.createStudySound();
+const sound = effect => { if (!studyFocused()) playStudySound(effect); };
 
 const exam = window.createStudyExam({
   main, escape: escapeHtml, slideQuestion: index => formatSlideBlocks(slides[index].blocks),
@@ -603,5 +639,7 @@ const coach = window.createMemoryCoach({
   checkSection: id => { goTo('mastery'); mastery.start(id, true); },
 });
 
+try { setStudyFocus(sessionStorage.getItem(focusKey) === 'on'); }
+catch { setStudyFocus(false); }
 render();
 });

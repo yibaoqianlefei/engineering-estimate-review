@@ -252,6 +252,7 @@ window.createStudyTutor = ({ main, escape, originalBlocks, showOriginal, sound }
         <div class="tutor-step-head"><div><p class="tutor-count">第 ${record.index + 1} / ${lesson.steps.length} 步</p>
         <h2 id="tutor-step-title" tabindex="-1">${escape(title)}</h2></div><img class="tutor-pet${feedback?.kind === 'right' ? ' cheering' : ''}" alt="${pet}陪练" src="assets/buddy-${bear ? 'bear' : 'rabbit'}.png" width="64" height="64"></div>
         <p id="tutor-task" class="tutor-task">${escape(exercise.prompt)}</p>
+        <button type="button" class="secondary quiet tutor-step-principle" data-action="math-principles" data-formula-step="${record.index}">这一步为什么这么算</button>
         <div class="tutor-board" aria-label="已拼出的算式">${exercise.parts.map((part, index) => index < step.built
           ? `<span class="tutor-piece placed">${escape(part)}</span>`
           : `<span class="tutor-piece empty${index === step.built ? ' current' : ''}" aria-label="${index === step.built ? '当前算式空位' : '算式空位'}">···</span>`).join('')}</div>

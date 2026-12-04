@@ -13,7 +13,6 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
   const dayKey = window.getStudyDay;
   let screen = 'home';
   let active = null;
-  let focusMode = false;
   let storageWorks = true;
 
   function load() {
@@ -291,7 +290,6 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
       <div class="round-nav">
         <div class="round-tools">
           <button class="secondary quiet" type="button" data-practice="home">回训练场</button>
-          <button class="secondary quiet focus-toggle" type="button" id="practice-focus-toggle" data-practice="focus" aria-pressed="${focusMode}">${focusMode ? '退出专注' : '专注模式'}</button>
         </div>
         <span class="round-mode">${modeName[active.mode]}<span aria-hidden="true"> · </span>${active.index + 1} / ${active.ids.length} 题</span>
       </div>
@@ -348,12 +346,9 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
   }
 
   function render() {
-    document.body.classList.toggle('practice-focus', focusMode && screen === 'round' && !finished(active));
     if (screen === 'home') renderHome();
     else renderRound();
   }
-
-  function leave() { document.body.classList.remove('practice-focus'); }
 
   function redraw(target, reset = false) {
     const scroll = window.scrollY;
@@ -387,8 +382,7 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
     const action = control.dataset.practice;
     if (action === 'ranking') { refreshRanking(); return; }
     if (action in modeName) { begin(action); return; }
-    if (action === 'home') { screen = 'home'; focusMode = false; redraw('practice-title', true); return; }
-    if (action === 'focus') { focusMode = !focusMode; redraw('practice-focus-toggle'); return; }
+    if (action === 'home') { screen = 'home'; redraw('practice-title', true); return; }
     if (action === 'redo') { begin('review', active.ids.filter((_, i) => !active.answers[i].correct).map(id => byId.get(id))); return; }
     if (action === 'next') {
       active.index += 1;
@@ -438,13 +432,7 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
     if (check && !check.disabled) { event.preventDefault(); check.click(); }
   });
 
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !document.body.classList.contains('practice-focus')) return;
-    focusMode = false;
-    redraw('practice-focus-toggle');
-  });
-
   setInterval(() => { if (!document.hidden) refreshRanking(); }, 12000);
 
-  return { render, leave };
+  return { render };
 };

@@ -7,10 +7,10 @@
   <meta name="description" content="每天做一组工程造价小挑战，按原文背诵、理解和练习计算题。">
   <meta name="theme-color" content="#f7f6fc">
   <title>工程造价复习</title>
-  <link rel="stylesheet" href="study.css?v=8fb8ebd12ee2">
-  <link rel="stylesheet" href="practice.css?v=25f6a73f25a7">
+  <link rel="stylesheet" href="study.css?v=8f4cdb52ea1e">
+  <link rel="stylesheet" href="practice.css?v=e31203afb7dd">
   <link rel="stylesheet" href="exam.css?v=04f26f46770e">
-  <link rel="stylesheet" href="coaching.css?v=0e5a10a3d4a7">
+  <link rel="stylesheet" href="coaching.css?v=613d466cc32e">
   <link rel="stylesheet" href="quest.css?v=90187e00ca60">
   <link rel="stylesheet" href="memory-coach.css?v=e393a0edf769">
   <script defer src="profiles.js?v=4292333bd548"></script>
@@ -18,15 +18,16 @@
   <script defer src="assets/word-data.js?v=48373693a59a"></script>
   <script defer src="assets/slides-data.js?v=1ca030a501e6"></script>
   <script defer src="practice-data.js?v=12712fef07de"></script>
-  <script defer src="practice.js?v=e2ff4f59c350"></script>
+  <script defer src="practice.js?v=3aba1130a09e"></script>
   <script defer src="exam.js?v=3643e39f1a4e"></script>
   <script defer src="mastery.js?v=de658ad5cf26"></script>
-  <script defer src="tutor.js?v=3f42223c400a"></script>
+  <script defer src="calc-principles.js?v=0ed487243c9c"></script>
+  <script defer src="tutor.js?v=e606650d34e9"></script>
   <script defer src="quest-data.js?v=30ae7bee2b22"></script>
-  <script defer src="quest.js?v=dcf5a713b351"></script>
+  <script defer src="quest.js?v=5c91c29c6ec1"></script>
   <script defer src="memory-coach-data.js?v=7ec57b18c97e"></script>
   <script defer src="memory-coach.js?v=1ed80d24d8e6"></script>
-  <script defer src="study.js?v=4b1a760a2f56"></script>
+  <script defer src="study.js?v=c01fe77c9550"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到学习内容</a>
@@ -79,7 +80,7 @@
         <span class="icon icon-search" aria-hidden="true"></span>
         <input id="search-input" type="search" placeholder="搜索原文关键词…" autocomplete="off">
         <kbd title="键盘快捷键">/</kbd>
-      </form><button id="study-sound-open" type="button" class="secondary sound-toggle" title="学习音效设置" aria-label="学习音效设置"><span class="sound-speaker" aria-hidden="true"></span></button><button id="profile-switch" type="button" class="secondary" title="切换学习者" aria-label="切换学习者"><img alt="" width="25" height="25"><span></span></button></div>
+      </form><button id="study-focus-toggle" data-study-focus type="button" class="secondary focus-toggle" title="专注模式" aria-pressed="false"><span class="focus-icon" aria-hidden="true"></span><span class="focus-text">专注模式</span></button><button id="study-sound-open" type="button" class="secondary sound-toggle" title="学习音效设置" aria-label="学习音效设置"><span class="sound-speaker" aria-hidden="true"></span></button><button id="profile-switch" type="button" class="secondary" title="切换学习者" aria-label="切换学习者"><img alt="" width="25" height="25"><span></span></button></div>
     </header>
     <main id="main" tabindex="-1"></main>
     <footer class="sources" aria-label="源文件">
@@ -89,7 +90,7 @@
     </footer>
   </div>
   <dialog id="slide-dialog" aria-labelledby="slide-dialog-title">
-    <div class="dialog-head"><h2 id="slide-dialog-title">课件放大浏览</h2><button class="secondary" data-action="close-slide" type="button" autofocus>关闭</button></div>
+    <div class="dialog-head"><h2 id="slide-dialog-title">课件放大浏览</h2><div class="slide-dialog-tools"><button type="button" class="secondary focus-toggle" data-study-focus aria-pressed="false"><span class="focus-text">专注模式</span></button><button class="secondary" data-action="close-slide" type="button" autofocus>关闭</button></div></div>
     <div id="slide-full" class="full-slide"></div>
   </dialog>
   <dialog id="study-sound-dialog" aria-labelledby="study-sound-title">

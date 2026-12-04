@@ -120,10 +120,6 @@
 .round-tools { display: flex; gap: 7px; flex-wrap: wrap; }
 .round-mode { color: var(--violet-deep); font-weight: 720; line-height: 1.5; text-align: right; }
 .quiet { min-height: 39px; }
-.focus-toggle[aria-pressed="true"] { color: var(--violet-deep); background: #f0eaff; }
-.practice-focus .rail, .practice-focus .topbar, .practice-focus .sources { display: none; }
-.practice-focus .workspace { margin-left: 0; }
-.practice-focus main { padding-bottom: 30px; }
 .round-progress { display: flex; gap: 6px; margin-bottom: 17px; }
 .round-progress i { height: 7px; flex: 1; background: #e9e2f6; border-radius: 7px; }
 .round-progress .current { background: #a685ef; }

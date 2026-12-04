@@ -76,6 +76,18 @@ button.tutor-piece:hover:not(:disabled) { background: #e9dcfc; border-color: #ad
 button.tutor-piece:active:not(:disabled) { transform: translateY(1px); }
 @keyframes tutor-seat { from { transform: translateY(-3px); opacity: .75; } to { transform: translateY(0); opacity: 1; } }
 .tutor-instruction { margin: 6px 0; color: var(--muted); font-size: .92rem; }
+.tutor-step-principle { margin-top: 8px; color: #4a427c; }
+.principle-panel { padding: clamp(12px, 2.3vw, 25px); }
+.principle-intro { background: #eef4ff; border: 1px solid #dce6fa; border-radius: 10px; padding: clamp(10px, 2.1vw, 17px); }
+.principle-intro h2 { color: #293f72; font-size: clamp(1.14rem, 2.5vw, 1.55rem); line-height: 1.35; }
+.principle-intro p { color: #3e5372; margin-top: 5px; line-height: 1.62; }
+.principle-list { display: grid; gap: 9px; list-style: none; padding: 0; margin: 12px 0 0; }
+.principle-card { display: grid; gap: 8px; border: 1px solid #e1e6f6; border-radius: 10px; padding: clamp(10px, 2vw, 16px); line-height: 1.65; color: var(--text); overflow-wrap: anywhere; }
+.principle-card h3 { font-size: 1.04rem; color: #344b7b; line-height: 1.4; }
+.principle-card:focus { border-color: #7d96ce; outline: 2px solid #aec1ea; outline-offset: 1px; }
+.principle-expression { border-left: 3px solid #a6b8e0; border-radius: 0 6px 6px 0; background: #f2f5fc; padding: 6px 9px; color: #2d4475; font-weight: 720; font-variant-numeric: tabular-nums; }
+.principle-example { color: #486253; border-top: 1px solid #e4ece6; padding-top: 7px; }
+.principle-example strong { display: inline-block; color: #326751; margin-right: 9px; white-space: nowrap; }
 .tutor-number-form { display: grid; gap: 5px; margin-top: 12px; font-weight: 680; }
 .tutor-number-form > div { display: flex; flex-wrap: wrap; gap: 7px; }
 .tutor-number-form input { flex: 1 1 148px; min-width: 0; }
