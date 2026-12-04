@@ -6,8 +6,9 @@ window.renderStudyHints = (id, escape) => {
   return `<details class="recall-hints">
     <summary>卡住了，给我提示</summary>
     <div class="recall-hint-inner"><p><strong>${escape(lesson.name)}</strong> · 先用结构回想，还是卡住就按组揭词。</p>
-      ${lesson.groups.map(group => `<section class="recall-hint-group"><div><strong>${escape(group.title)}</strong>
+      ${lesson.groups.map((group, index) => `<section class="recall-hint-group"><div><strong>${escape(group.title)}</strong>
         <button class="secondary quiet" type="button" data-reveal-word>揭一个词</button></div>
+        ${window.renderDefinitionHints(id, index, escape)}
         <ul class="coach-cues" aria-label="已揭开的关键词">${group.cues.map(cue => `<li hidden>${escape(cue)}</li>`).join('')}</ul>
         <span class="sr-only" role="status"></span></section>`).join('')}
     </div></details>`;
@@ -82,7 +83,7 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
     <span>${progress} / ${ids.length} 节${lane === 'memory' ? '已跟背' : '已对照'}</span></div>
     <div class="coach-grid">${ids.map(id => {
       const done = lane === 'memory' ? book.memory[id]?.finished : book.blue[id];
-      return `<button type="button" class="card coach-tile" data-memory-coach="open" data-lane="${lane}" data-id="${id}"><span><strong>${escape(title(id))}</strong><small>${escape(lane === 'memory' ? memory[id].name : chapterTitle(id))}</small></span>${done ? `<span class="coach-done">${lane === 'memory' ? '已跟背' : '已对照'}</span>` : ''}</button>`;
+      return `<button type="button" class="card coach-tile" data-memory-coach="open" data-lane="${lane}" data-id="${id}"><span><strong>${escape(title(id))}</strong><small>${escape(lane === 'memory' ? memory[id].name : chapterTitle(id))}${lane === 'memory' && window.isDefinitionSection(id) ? ' · 定义分段' : ''}</small></span>${done ? `<span class="coach-done">${lane === 'memory' ? '已跟背' : '已对照'}</span>` : ''}</button>`;
     }).join('')}</div>${warning()}`;
   }
 
@@ -106,7 +107,7 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
       <div class="coach-continuous-nav"><h2 id="coach-group" tabindex="-1">原文和技巧连着背</h2><button class="secondary" type="button" data-memory-coach="test">试背整节</button></div>
       <div class="coach-continuous">${lesson.groups.map((group, index) => `<section class="coach-pair" aria-labelledby="coach-pair-${index}">
         <h3 id="coach-pair-${index}" tabindex="-1">${escape(group.title)}</h3><p class="coach-method">${escape(group.method)}</p>
-        ${cues(group, group.cues.length)}${rawPoints(group)}
+        ${cues(group, group.cues.length)}${window.renderDefinitionHints(item, index, escape, true)}${rawPoints(group)}
         <button class="secondary quiet" type="button" data-memory-coach="cover" data-index="${index}">${record.index === index ? '盖住这组再背' : '盖住本组'}</button>
       </section>`).join('')}</div>
       <div class="round-actions"><button class="primary" type="button" data-memory-coach="test">背完了，去自测</button>
@@ -135,6 +136,7 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
       <div class="coach-work-header"><strong>第 ${record.index + 1} / ${count} 组</strong><span>${caption}</span><progress value="${record.index}" max="${count}" aria-label="本节跟背进度"></progress></div>
       <article class="card coach-work">${buddy(slogan, true)}<section class="coach-exercise"><h2 id="coach-group" tabindex="-1">${escape(group.title)}</h2>
         ${cues(group, checking ? group.cues.length : record.shown)}
+        ${window.renderDefinitionHints(item, record.index, escape, checking)}
         ${checking ? rawPoints(group, 'coach-original') : '<p class="coach-instruction">试着用自己的节奏说出这一组的完整内容。</p>'}
         <div class="round-actions">${checking ? `<button type="button" class="primary" data-memory-coach="advance">${record.passed?.length === count - 1 ? '这组背出了，准备整节背' : '这组背出了，继续跟背'}</button><button type="button" class="secondary" data-memory-coach="cover">漏了，再背这组</button>`
           : `<button type="button" class="primary" data-memory-coach="check">我背完了，核对原文</button><button type="button" class="secondary" data-memory-coach="hint" ${record.shown >= group.cues.length ? 'disabled' : ''}>只揭一个提示</button>`}<button type="button" class="secondary quiet" data-memory-coach="continuous">回整节连续背</button></div>

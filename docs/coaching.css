@@ -96,6 +96,19 @@ button.tutor-piece:active:not(:disabled) { transform: translateY(1px); }
 .calc-audit-current { margin-bottom: 10px; padding: 8px 11px; border: 1px solid #dce6f4; border-radius: 8px; background: #f5f8ff; color: #374f79; line-height: 1.6; }
 .calc-audit-current summary { font-size: .92rem; }
 .calc-audit-current details, .calc-audit-recap, .calc-audit-source { margin-top: 5px; }
+.calc-exam-example { margin: 12px 0 0; border: 1px solid #cfe4df; border-radius: 10px; background: #f8fcfa; color: var(--text); }
+.calc-exam-example > summary { padding: 10px 13px; color: #2b6555; cursor: pointer; font-weight: 740; line-height: 1.55; }
+.calc-exam-example[open] > summary { border-bottom: 1px solid #deebe7; }
+.exam-example-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: clamp(9px, 2vw, 15px); line-height: 1.65; overflow-wrap: anywhere; }
+.exam-example-conditions { padding: 8px 10px; border-radius: 7px; background: #fff4e4; border-left: 3px solid #dcb075; color: #6b4e26; }
+.exam-example-conditions h3, .exam-example-steps h3 { font-size: 1rem; margin-bottom: 3px; }
+.exam-example-conditions p + p { margin-top: 5px; }
+.exam-example-steps { display: grid; gap: 8px; padding-left: 1.45em; margin: 0; }
+.exam-example-steps li { padding: 7px 8px 8px; background: #fff; border: 1px solid #e3ece9; border-radius: 7px; }
+.exam-example-steps li + li { margin-top: 2px; }
+.exam-example-steps li > p { margin: 4px 0 0; }
+.exam-example-formula { color: #254c76; font-weight: 700; font-variant-numeric: tabular-nums; }
+.exam-example-answer { padding: 8px 10px; border-radius: 7px; background: #edf7ef; color: #265a42; font-weight: 730; }
 .math-followup { border: 1px solid #dbe5f6; border-radius: 10px; background: #f7faff; margin-top: 13px; }
 .math-followup > summary { padding: 12px clamp(9px, 2vw, 15px); color: #324b79; font-weight: 740; line-height: 1.5; cursor: pointer; }
 .math-followup[open] > summary { border-bottom: 1px solid #e1e9f7; }

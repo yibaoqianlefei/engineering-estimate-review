@@ -56,6 +56,15 @@
 .recall-hint-group button { flex: none; }
 .recall-hint-group .coach-cues { margin: 0 0 4px; }
 .recall-hint-group .coach-cues:has(li:not([hidden])) { margin-top: 5px; }
+.definition-hints { margin: 8px 0; padding: 6px 9px; border: 1px solid #dfd7f3; border-radius: 8px; background: #f8f5ff; overflow-wrap: anywhere; }
+.definition-hints > summary { cursor: pointer; padding: 3px 0; color: #57378d; font-weight: 710; }
+.definition-cards { display: grid; gap: 7px; margin-top: 5px; }
+.definition-card { display: grid; gap: 4px; padding: 7px 9px; border: 1px solid #eae3f5; border-radius: 7px; color: #4d3e68; background: white; line-height: 1.6; }
+.definition-card > strong { color: #4f337f; }
+.definition-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.definition-parts details { padding: 3px 6px; background: #fbf8ff; border-radius: 5px; }
+.definition-parts summary { cursor: pointer; color: #593a90; font-weight: 650; }
+.definition-parts p { font-size: .94rem; color: #473758; margin: 3px 0; }
 .coach-blue-source { margin-block: 9px; padding: 8px 10px; border: 1px solid #cee3f2; border-radius: 8px; background: #f1f9fe; }
 .coach-blue-source summary { color: var(--blue); font-weight: 700; cursor: pointer; }
 .coach-blue-source > div { margin-top: 7px; }

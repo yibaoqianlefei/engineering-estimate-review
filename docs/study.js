@@ -285,11 +285,12 @@ function slideBody(slide, reveal = false) {
 }
 
 const auditedPage = slideIndex => slideIndex === 8 ? 8 : slideIndex + 1;
+const examExample = slideIndex => window.renderCalcExamExample(auditedPage(slideIndex), escapeHtml);
 
 function auditedSolution(slideIndex) {
   const audit = window.CALC_AUDIT[auditedPage(slideIndex)];
   const { blocks, answer } = slides[slideIndex];
-  return `<p class="calc-audit-recap">${escapeHtml(audit.recap)}</p><details class="calc-audit-source"><summary>查看课件原解</summary>${formatSlideBlocks(answer.length ? answer : blocks)}</details>`;
+  return `<p class="calc-audit-recap">${escapeHtml(audit.recap)}</p>${examExample(slideIndex)}<details class="calc-audit-source"><summary>查看课件原解</summary>${formatSlideBlocks(answer.length ? answer : blocks)}</details>`;
 }
 
 function calculationAudit(slideIndex) {
@@ -342,6 +343,7 @@ function renderMath() {
         ${calculationAudit(state.slide)}
         <div class="slide-stage${original ? '' : ' guided-stage'}" id="math-page-content" tabindex="-1">${original ? slideBody(slide) : guided ? tutor.render(state.slide) : principleBody(state.slide)}</div>
         ${original && state.slide !== 8 ? `<label class="math-scratch" for="math-draft">独立演算<textarea id="math-draft" spellcheck="false" maxlength="3000" rows="3" placeholder="写下计算基数、步骤和结果">${escapeHtml(mathDrafts.get(state.slide) ?? '')}</textarea></label>` : ''}
+        ${examExample(state.slide)}
         ${tutor.renderFollowup(state.slide)}
         <p class="slide-ref">${original && state.slide === 7 ? '<button type="button" class="secondary" data-slide="8">查看下一页原解</button> ' : ''}<a href="assets/calculation-source.pptx" download="工程估价A-计算题.pptx">下载计算题原课件</a></p>
       </article>
@@ -671,7 +673,7 @@ const tutor = window.createStudyTutor({
 });
 
 const quest = window.createCalculationQuest({
-  main, escape: escapeHtml, slides, original: index => formatSlideBlocks(slides[index].blocks), showGuide: openQuestGuide, sound,
+  main, escape: escapeHtml, slides, original: index => formatSlideBlocks(slides[index].blocks), showGuide: openQuestGuide, examExample, sound,
 });
 
 const coach = window.createMemoryCoach({

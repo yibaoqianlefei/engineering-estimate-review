@@ -1,6 +1,6 @@
 'use strict';
 
-window.createCalculationQuest = ({ main, escape, slides, original, showGuide, sound }) => {
+window.createCalculationQuest = ({ main, escape, slides, original, showGuide, examExample, sound }) => {
   const key = 'engineering-cost-calculation-quest-v1';
   const levels = window.CALC_QUESTS.map(level => ({ ...level, title: slides[level.page - 1].title }));
   const byPage = new Map(levels.map(level => [level.page, level]));
@@ -211,6 +211,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, so
       </div>` : '';
     main.innerHTML = `<section class="card quest-result quest-screen">
       ${pill(earned)}<h1 id="quest-title" tabindex="-1">${headline}</h1><p>${escape(level.title)} · ${line}</p>${notes}
+      ${examExample(level.page - 1)}
       <div class="round-actions">
         ${earned === 'review' ? `<button type="button" class="primary" data-quest="redo" data-page="${level.page}">开始隔日复做</button>` : ''}
         ${pass === false ? `<button type="button" class="primary" data-quest="redo" data-page="${level.page}">重做完整原题</button><button type="button" class="secondary" data-quest="relearn" data-page="${level.page}">补练中间步骤</button>` : ''}
