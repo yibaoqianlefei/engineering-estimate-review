@@ -46,15 +46,6 @@
 .coach-pair { background: #fff; border: 1px solid #e9def6; border-radius: 11px; padding: clamp(10px, 2.5vw, 18px); }
 .coach-pair > h3 { color: var(--violet-deep); font-size: 1.05rem; margin-bottom: 4px; scroll-margin-top: 79px; }
 .coach-pair .secondary { margin-top: 11px; }
-.coach-mnemonic { background: #f7f0ff; border: 1px solid #ead9fb; border-radius: 10px; padding: clamp(9px, 1.6vw, 13px); margin: 8px 0; }
-.coach-verse { color: #4d247a; font-size: clamp(1rem, 2.2vw, 1.19rem); font-weight: 760; line-height: 1.57; }
-.coach-verse > span { display: block; width: fit-content; color: #694b89; font-size: .83rem; font-weight: 700; line-height: 1.38; margin-bottom: 3px; }
-.coach-scene { color: #514267; font-size: .96rem; line-height: 1.57; margin-top: 5px; }
-.coach-anchors { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.coach-anchor { min-height: 38px; border: 1px solid #dbc8ef; border-radius: 8px; background: #fffaff; color: #553384; padding: 5px 9px; font-weight: 650; }
-.coach-anchor:hover, .coach-anchor[aria-pressed="true"] { border-color: #ab83e1; background: #eaddfc; }
-.coach-anchor-clue:not(:empty) { color: #44266c; margin-top: 8px; border-top: 1px solid #e7d7f5; padding-top: 7px; line-height: 1.52; }
-.coach-method { margin: 8px 0; }
 .recall-hints { margin: 12px 0; border: 1px solid #e2d6f3; border-radius: 9px; background: #fdfaff; }
 .recall-hints summary { padding: 9px 11px; color: var(--violet-deep); cursor: pointer; font-weight: 700; }
 .recall-hint-inner { padding: 0 10px 9px; }
@@ -65,15 +56,6 @@
 .recall-hint-group button { flex: none; }
 .recall-hint-group .coach-cues { margin: 0 0 4px; }
 .recall-hint-group .coach-cues:has(li:not([hidden])) { margin-top: 5px; }
-.recall-picture, .coach-cover-scene { margin: 4px 0 7px; padding: 0 8px; background: #f6f0fe; border-radius: 7px; }
-.recall-picture > summary, .coach-cover-scene > summary, .recall-verse > summary { padding: 5px 0; font-size: .91rem; font-weight: 670; color: var(--violet-deep); cursor: pointer; }
-.recall-picture p, .coach-cover-scene p { color: #514267; font-size: .92rem; line-height: 1.56; padding-bottom: 4px; }
-.recall-verse { border-top: 1px solid #ece1f8; }
-.recall-verse p { font-weight: 730; }
-.blue-coach-scene { background: #eef7fe; border-left: 3px solid #94c6e5; border-radius: 0 8px 8px 0; padding: 8px 10px; margin-bottom: 10px; color: #224e6f; line-height: 1.64; }
-.blue-coach-work .quiz-options { margin: 7px 0; }
-.blue-coach-feedback { margin-top: 7px; color: #855125; font-size: .94rem; line-height: 1.52; }
-.blue-coach-feedback.right { color: #1c694d; }
 .coach-blue-source { margin-block: 9px; padding: 8px 10px; border: 1px solid #cee3f2; border-radius: 8px; background: #f1f9fe; }
 .coach-blue-source summary { color: var(--blue); font-weight: 700; cursor: pointer; }
 .coach-blue-source > div { margin-top: 7px; }

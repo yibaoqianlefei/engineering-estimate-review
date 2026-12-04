@@ -1,19 +1,13 @@
 'use strict';
 
-function coachScene(group, escape, className = 'recall-picture') {
-  return `<details class="${className}"><summary>想不起来？看画面</summary>
-    <p>${escape(group.scene)}</p><details class="recall-verse"><summary>再看一句口诀</summary><p>${escape(group.verse)}</p></details></details>`;
-}
-
 window.renderStudyHints = (id, escape) => {
   const lesson = window.MEMORY_COACH[id];
   if (!lesson) return '';
   return `<details class="recall-hints">
     <summary>卡住了，给我提示</summary>
-    <div class="recall-hint-inner"><p><strong>${escape(lesson.name)}</strong> · 找到卡住的那组，试着看画面回想，或揭一个词。</p>
+    <div class="recall-hint-inner"><p><strong>${escape(lesson.name)}</strong> · 先用结构回想，还是卡住就按组揭词。</p>
       ${lesson.groups.map(group => `<section class="recall-hint-group"><div><strong>${escape(group.title)}</strong>
         <button class="secondary quiet" type="button" data-reveal-word>揭一个词</button></div>
-        ${coachScene(group, escape)}
         <ul class="coach-cues" aria-label="已揭开的关键词">${group.cues.map(cue => `<li hidden>${escape(cue)}</li>`).join('')}</ul>
         <span class="sr-only" role="status"></span></section>`).join('')}
     </div></details>`;
@@ -34,8 +28,6 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
   let lane = 'memory';
   let cheering = false;
   let unavailable = false;
-  let blueChoice = null;
-  let blueShown = false;
 
   const title = id => original.get(id).heading.map(([text]) => text).join('').trim();
   const chapterTitle = id => original.get(id).chapter.heading.map(([text]) => text).join('').trim();
@@ -60,12 +52,10 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
     if (!(kind === 'memory' ? memory[id] : blue[id])) return;
     item = id;
     lane = kind;
-    blueChoice = null;
-    blueShown = false;
     book.last = { id, kind };
     if (kind === 'memory') {
       const record = book.memory[id] ??= { stage: 'read', index: 0, shown: 0, finished: false };
-      if (continuousReading || record.stage === 'done') {
+      if (continuousReading) {
         record.stage = 'read';
         if (record.index >= memory[id].groups.length) record.index = 0;
       }
@@ -84,7 +74,7 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
     const next = resume ? book.last.id : nextUnread(ids, lane);
     const progress = lane === 'memory' ? finishedMemory() : finishedBlue();
     main.innerHTML = `<header class="coach-hero card">
-      <div><h1 id="coach-title" tabindex="-1">带背与理解</h1><p>念口诀、点画面、接原文。蓝字用一个小场景说出理由。</p>
+      <div><h1 id="coach-title" tabindex="-1">带背与理解</h1><p>顺着速记线索和原文连续背，再盖住试一遍。</p>
       <div class="round-actions"><button class="primary" type="button" data-memory-coach="open" data-id="${next}" data-lane="${lane}">${resume ? '接着上次学' : lane === 'memory' ? '开始跟背' : '开始理解'}</button></div></div>
       ${buddy('先专心学眼前这一小节。')}
     </header>
@@ -109,23 +99,14 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
     return `<div class="coach-raw" ${id ? `id="${id}"` : ''}><h3>原文</h3>${pointLists.get(item).slice(group.from - 1, group.to).map(point => `<div class="coach-line">${point.html}</div>`).join('')}</div>`;
   }
 
-  function mnemonic(group, index) {
-    return `<div class="coach-mnemonic" data-coach-group="${index}">
-      <p class="coach-verse"><span>跟读口诀</span>${escape(group.verse)}</p>
-      <p class="coach-scene">${escape(group.scene)}</p>
-      <div class="coach-anchors" role="group" aria-label="画面里的记忆点">${group.anchors.map(([label], i) => `<button type="button" class="coach-anchor" data-memory-coach="anchor" data-index="${i}" aria-pressed="false">${escape(label)}</button>`).join('')}</div>
-      <p class="coach-anchor-clue" role="status"></p>
-    </div>`;
-  }
-
   function continuous(lesson, record) {
     const next = memoryIds[memoryIds.indexOf(item) + 1];
     main.innerHTML = `<div class="coach-screen">${top(lesson.name)}<article class="card coach-work">
       ${buddy('先念口诀，再接原文。一组接一组说下去。', true)}
       <div class="coach-continuous-nav"><h2 id="coach-group" tabindex="-1">原文和技巧连着背</h2><button class="secondary" type="button" data-memory-coach="test">试背整节</button></div>
       <div class="coach-continuous">${lesson.groups.map((group, index) => `<section class="coach-pair" aria-labelledby="coach-pair-${index}">
-        <h3 id="coach-pair-${index}" tabindex="-1">${escape(group.title)}</h3>
-        ${mnemonic(group, index)}<p class="coach-method">${escape(group.method)}</p>${rawPoints(group)}
+        <h3 id="coach-pair-${index}" tabindex="-1">${escape(group.title)}</h3><p class="coach-method">${escape(group.method)}</p>
+        ${cues(group, group.cues.length)}${rawPoints(group)}
         <button class="secondary quiet" type="button" data-memory-coach="cover" data-index="${index}">${record.index === index ? '盖住这组再背' : '盖住本组'}</button>
       </section>`).join('')}</div>
       <div class="round-actions"><button class="primary" type="button" data-memory-coach="test">背完了，去自测</button>
@@ -148,34 +129,28 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
     }
     const group = lesson.groups[record.index];
     const checking = record.stage === 'check';
-    const lastGroup = lesson.groups.every((_, i) => i === record.index || (record.passed?.includes(i) ?? i < record.index));
     const caption = checking ? '对照原文' : '盖住复述';
     const slogan = checking ? '对着原文听听，刚才漏了哪项？' : '卡住了就先揭一个词。';
     main.innerHTML = `<div class="coach-screen">${top(lesson.name)}
       <div class="coach-work-header"><strong>第 ${record.index + 1} / ${count} 组</strong><span>${caption}</span><progress value="${record.index}" max="${count}" aria-label="本节跟背进度"></progress></div>
       <article class="card coach-work">${buddy(slogan, true)}<section class="coach-exercise"><h2 id="coach-group" tabindex="-1">${escape(group.title)}</h2>
-        ${checking ? `${mnemonic(group, record.index)}<p class="coach-method">${escape(group.method)}</p>${rawPoints(group, 'coach-original')}`
-          : `<p class="coach-instruction">先从画面回想，连着说出这组原文。</p>${coachScene(group, escape, 'coach-cover-scene')}${cues(group, record.shown)}`}
-        <div class="round-actions">${checking ? `<button type="button" class="primary" data-memory-coach="advance">${lastGroup ? '这组背出了，准备整节背' : '这组背出了，继续跟背'}</button><button type="button" class="secondary" data-memory-coach="cover">漏了，再背这组</button>`
+        ${cues(group, checking ? group.cues.length : record.shown)}
+        ${checking ? rawPoints(group, 'coach-original') : '<p class="coach-instruction">试着用自己的节奏说出这一组的完整内容。</p>'}
+        <div class="round-actions">${checking ? `<button type="button" class="primary" data-memory-coach="advance">${record.passed?.length === count - 1 ? '这组背出了，准备整节背' : '这组背出了，继续跟背'}</button><button type="button" class="secondary" data-memory-coach="cover">漏了，再背这组</button>`
           : `<button type="button" class="primary" data-memory-coach="check">我背完了，核对原文</button><button type="button" class="secondary" data-memory-coach="hint" ${record.shown >= group.cues.length ? 'disabled' : ''}>只揭一个提示</button>`}<button type="button" class="secondary quiet" data-memory-coach="continuous">回整节连续背</button></div>
       </section></article>${warning()}</div>`;
   }
 
   function understanding() {
     const lesson = blue[item];
+    const viewed = !!book.blue[item];
     const index = blueIds.indexOf(item);
-    const options = [lesson.correct, lesson.alternative];
-    if (index % 2) options.reverse();
-    const selected = options[blueChoice];
     main.innerHTML = `<div class="coach-screen">${top('蓝字理解')}<article class="card coach-work blue-coach-work">
-      ${buddy('先判断，再用一句话把理由讲给我。', true)}<section class="coach-exercise">
-      <p class="blue-coach-scene">${escape(lesson.scene)}</p><h2>${escape(lesson.prompt)}</h2>
-      <div class="quiz-options" role="group" aria-label="场景判断">${options.map((option, i) => `<button type="button" class="quiz-option" data-memory-coach="blue-choice" data-index="${i}" aria-pressed="${blueChoice === i}">${escape(option)}</button>`).join('')}</div>
-      ${selected ? `<p class="blue-coach-feedback${selected === lesson.correct ? ' right' : ''}" role="status">${selected === lesson.correct ? '选对了。合上眼睛，用自己的话说一句为什么。' : '再想一下，先抓住场景里的条件，再选一次。'}</p>` : ''}
+      ${buddy('把关系想通，再用自己的话讲一遍。', true)}<section class="coach-exercise"><h2>${escape(lesson.prompt)}</h2>
       <details class="coach-blue-source"><summary>对照这一节的蓝色原文</summary><div>${renderBlue(original.get(item))}</div></details>
-      ${blueShown ? `<div class="coach-blue-explanation" id="coach-explanation" tabindex="-1"><h3>核对理由</h3><p>${escape(lesson.explain)}</p></div>` : ''}
-      <div class="round-actions">${blueShown ? (index + 1 < blueIds.length ? `<button type="button" class="primary" data-memory-coach="open" data-lane="blue" data-id="${blueIds[index + 1]}">去下一个理解点</button>` : '<button type="button" class="primary" data-memory-coach="back">回理解清单</button>')
-        : `<button type="button" class="primary" data-memory-coach="understand">${selected ? '核对我的理由' : '看看怎么理解'}</button>`}
+      ${viewed ? `<div class="coach-blue-explanation" id="coach-explanation" tabindex="-1"><h3>理解线索</h3><p>${escape(lesson.explain)}</p></div>` : ''}
+      <div class="round-actions">${viewed ? (index + 1 < blueIds.length ? `<button type="button" class="primary" data-memory-coach="open" data-lane="blue" data-id="${blueIds[index + 1]}">去下一个理解点</button>` : '<button type="button" class="primary" data-memory-coach="back">回理解清单</button>')
+        : '<button type="button" class="primary" data-memory-coach="understand">看看怎么理解</button>'}
       <button type="button" class="secondary" data-memory-coach="raw">查看完整小节</button>
       ${memory[item] ? `<button type="button" class="secondary" data-memory-coach="open" data-lane="memory" data-id="${item}">跟背本节要求</button>` : ''}</div>
     </section></article>${warning()}</div>`;
@@ -190,12 +165,10 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
 
   function redraw(selector, atTop = false) {
     const scroll = window.scrollY;
-    const open = ['.coach-blue-source', '.coach-cover-scene', '.coach-cover-scene .recall-verse'].filter(key => main.querySelector(key)?.open);
+    const sourceOpen = main.querySelector('.coach-blue-source')?.open;
     render();
-    if (!atTop) for (const key of open) {
-      const details = main.querySelector(key);
-      if (details) details.open = true;
-    }
+    const details = main.querySelector('.coach-blue-source');
+    if (details && !atTop) details.open = !!sourceOpen;
     window.scrollTo(0, atTop ? 0 : scroll);
     const focus = main.querySelector(selector);
     focus?.focus({ preventScroll: true });
@@ -215,21 +188,7 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
     }
     if (action === 'test') { checkSection(item); return; }
     if (action === 'raw') { readWord(item); return; }
-    if (action === 'anchor') {
-      const card = control.closest('.coach-mnemonic');
-      const [label, cue] = memory[item].groups[card.dataset.coachGroup].anchors[Number(index)];
-      const show = control.getAttribute('aria-pressed') !== 'true';
-      for (const button of card.querySelectorAll('.coach-anchor')) button.setAttribute('aria-pressed', String(show && button === control));
-      card.querySelector('.coach-anchor-clue').textContent = show ? `${label} · ${cue}` : '';
-      return;
-    }
-    if (action === 'blue-choice') {
-      blueChoice = Number(index);
-      redraw(`[data-memory-coach="blue-choice"][data-index="${index}"]`);
-      return;
-    }
     if (action === 'understand') {
-      blueShown = true;
       book.blue[item] = true;
       cheering = true;
       save();
