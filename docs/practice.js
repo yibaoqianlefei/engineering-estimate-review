@@ -82,7 +82,10 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
       return;
     }
     const correctIds = counts.correctIds ??= [];
-    if (!correctIds.includes(item.id)) correctIds.push(item.id);
+    if (!correctIds.includes(item.id)) {
+      correctIds.push(item.id);
+      window.StudyProfiles.syncCompetition(notebook.days).catch(() => {});
+    }
     if (old && !old.wrong && (old.lastCorrect === today || old.due > today)) return;
     const level = Math.min((old?.level ?? 0) + 1, intervals.length);
     notebook.records[item.id] = { level, wrong: false, due: moveDay(today, intervals[level - 1]), lastCorrect: today };
@@ -140,13 +143,14 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
   function competitionCard() {
     return `<section class="card competition-card" aria-label="双人竞赛榜"><div class="competition-head">
       <h2>双人竞赛榜</h2><button class="secondary" type="button" data-practice="ranking">刷新</button></div>
-      <div class="leaderboard-host" aria-live="polite"></div><p class="competition-note">每人每天每道题答对计 1 分。${window.StudyProfiles.hosted ? '线上榜汇总此浏览器的两份进度。' : ''}</p></section>`;
+      <div class="leaderboard-host" aria-live="polite"></div><p class="competition-note">每人每天每道题答对计 1 分。${window.StudyProfiles.cloudRanking ? '两人分数跨设备同步。' : window.StudyProfiles.shared ? '连接同一站点的设备自动更新。' : '当前榜汇总此浏览器的两份进度。'}</p></section>`;
   }
 
   async function refreshRanking() {
     const target = main.querySelector('.leaderboard-host');
     if (!target) return;
     try {
+      await window.StudyProfiles.syncCompetition(notebook.days);
       const day = dayKey();
       const rows = (await window.StudyProfiles.leaderboard()).map(({ name, days }) => ({ name, today: days[day] ?? 0,
         total: Object.values(days).reduce((sum, points) => sum + points, 0) })).sort((a, b) => b.total - a.total || b.today - a.today);
@@ -154,7 +158,7 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
         <tbody>${rows.map(({ name, today, total }) => `<tr class="${name === window.StudyProfiles.name ? 'leader' : ''}"><td>${escape(name)}</td><td>${today}</td><td>${total}</td></tr>`).join('')}</tbody></table>`;
       if (target.innerHTML !== html) target.innerHTML = html;
     } catch {
-      if (!target.textContent.trim()) target.textContent = '榜单暂未同步。';
+      target.textContent = '榜单暂未同步，网络恢复后会重试。';
     }
   }
 
@@ -182,6 +186,7 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
       </div>
     </section>
     <div class="home-study-links">
+      <div class="card exam-home-banner"><div><h2>零基础闯关</h2><p>${escape(summaries.memoryQuest)}</p></div><button class="primary" type="button" data-view="memoryQuest">打开学习路线</button></div>
       <div class="card exam-home-banner quest-promo"><div><h2>计算闯关</h2><p id="home-quest-status">${escape(summaries.quest)}</p></div><button class="primary" type="button" data-view="quest">进入闯关</button></div>
       <div class="card exam-home-banner"><div><h2>考前背会</h2><p id="home-mastery-status">${escape(summaries.mastery)}</p><p id="home-coach-status">${escape(summaries.coach)}</p></div><div class="coach-actions"><button class="secondary" type="button" data-view="coach">开始带背</button><button class="secondary" type="button" data-view="mastery">背诵清单</button></div></div>
       <div class="card exam-home-banner"><div><h2>考前模拟卷</h2><p>12月9日 14:00 考试 <span data-exam-countdown></span></p></div><button class="secondary" type="button" data-view="exam">打开模拟卷</button></div>
@@ -433,7 +438,8 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
     if (check && !check.disabled) { event.preventDefault(); check.click(); }
   });
 
-  setInterval(() => { if (!document.hidden) refreshRanking(); }, 12000);
+  setInterval(() => { if (!document.hidden) refreshRanking(); }, window.StudyProfiles.cloudRanking || window.StudyProfiles.shared ? 3000 : 12000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshRanking(); });
 
   return { render };
 };

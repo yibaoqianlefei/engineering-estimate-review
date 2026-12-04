@@ -2,10 +2,13 @@
   'use strict';
 
   const names = ['马韶涵', '刘俊飞'];
-  const keys = ['engineering-cost-notebook-v1', 'engineering-cost-practice-v1', 'engineering-cost-exam-v1', 'engineering-cost-mastery-v1', 'engineering-cost-calculation-quest-v1', 'engineering-cost-memory-coach-v1', 'engineering-cost-tutor-v1'];
-  const hosted = document.querySelector('meta[name="cost-study-hosting"]')?.content === 'static';
+  const requiredKeys = ['engineering-cost-notebook-v1', 'engineering-cost-practice-v1', 'engineering-cost-exam-v1', 'engineering-cost-mastery-v1', 'engineering-cost-calculation-quest-v1', 'engineering-cost-memory-coach-v1'];
+  const keys = [...requiredKeys, 'engineering-cost-tutor-v1', 'engineering-cost-memory-quest-v1'];
+  const hosting = document.querySelector('meta[name="cost-study-hosting"]')?.content;
+  const cloudRanking = hosting === 'ranking';
+  const hosted = hosting === 'static' || cloudRanking;
   const shared = !hosted && (location.protocol === 'http:' || location.protocol === 'https:');
-  const sessionKey = `cost-study-person-v1:${shared ? 'shared' : hosted ? 'pages' : 'file'}`;
+  const sessionKey = `cost-study-person-v1:${cloudRanking ? 'ranking' : shared ? 'shared' : hosted ? 'pages' : 'file'}`;
   const gate = document.querySelector('#profile-gate');
   const form = document.querySelector('#profile-form');
   const field = document.querySelector('#profile-name');
@@ -14,6 +17,9 @@
   let token = '';
   let snapshot = {};
   let queue = Promise.resolve();
+  let scoreUpload = null;
+  let lastScores = '';
+  let pendingScores = '';
   const pending = new Map();
   let settle;
   const ready = new Promise(resolve => { settle = resolve; });
@@ -49,14 +55,20 @@
 
   async function enter(name) {
     if (!names.includes(name)) { message.textContent = '请输入已登记的姓名。'; field.focus(); return; }
-    if (!shared) { showApp(name, {}); return; }
+    if (!shared && !cloudRanking) { showApp(name, {}); return; }
     form.querySelector('button').disabled = true;
     try {
+      if (cloudRanking) {
+        const result = await request('ranking-profile');
+        if (result.name === name) showApp(name, {});
+        else { message.textContent = '请输入当前账号对应的姓名。'; field.focus(); }
+        return;
+      }
       const result = await request('login', { method: 'POST', body: JSON.stringify({ name }) });
       token = result.token;
       showApp(name, result.data);
     } catch {
-      message.textContent = '未连上本地学习站。请使用启动脚本重新打开。';
+      message.textContent = cloudRanking ? '暂时无法核对站点账号，请重新登录后再试。' : '未连上本地学习站。请使用启动脚本重新打开。';
     } finally { form.querySelector('button').disabled = false; }
   }
 
@@ -64,7 +76,11 @@
     try {
       const value = JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null');
       if (names.includes(value?.name)) {
-        if (!shared) { showApp(value.name, {}); return; }
+        if (cloudRanking) {
+          const result = await request('ranking-profile');
+          if (result.name === value.name) { showApp(value.name, {}); return; }
+        }
+        else if (!shared) { showApp(value.name, {}); return; }
         if (value.token) {
           token = value.token;
           const result = await request('profile');
@@ -101,7 +117,25 @@
     queue.catch(() => {});
   }
 
+  function syncCompetition(days) {
+    if (!cloudRanking) return Promise.resolve();
+    const scores = Object.entries(days).flatMap(([date, record]) =>
+      Array.isArray(record?.correctIds) ? [...new Set(record.correctIds)].map(id => [date, id]) : []);
+    if (!scores.length) return Promise.resolve();
+    pendingScores = JSON.stringify({ scores });
+    if (pendingScores === lastScores && !scoreUpload) return Promise.resolve();
+    scoreUpload ??= (async () => {
+      while (pendingScores !== lastScores) {
+        const next = pendingScores;
+        await request('competition', { method: 'PUT', body: next, keepalive: next.length < 60000 });
+        lastScores = next;
+      }
+    })().finally(() => { scoreUpload = null; });
+    return scoreUpload;
+  }
+
   async function leaderboard() {
+    if (cloudRanking) return request('competition');
     if (shared) {
       if (pending.size) flush();
       await queue.catch(() => {});
@@ -133,6 +167,10 @@
       value => object(value.levels) && (value.drafts === undefined || object(value.drafts)),
       value => object(value.memory) && object(value.blue),
       value => Object.entries(value).every(([page, run]) => /^(?:[1-8]|10|11)$/.test(page) && object(run?.steps) && Number.isInteger(run.index) && run.index >= 0 && run.index < (['5','6','7','8','11'].includes(page) ? 4 : 3)),
+      value => object(value.records) && object(value.matches) &&
+        Object.entries(value.records).every(([id, mark]) => /^c[1-8]s\d+:(?:[gb]\d+|blue)$/.test(id) && object(mark) &&
+          Number.isInteger(mark.streak) && mark.streak >= 0 && mark.streak <= 3 && /^\d{4}-\d{2}-\d{2}$/.test(mark.due)) &&
+        Object.entries(value.matches).every(([id, mark]) => /^[a-z-]{1,40}$/.test(id) && mark === true),
     ];
     let candidate;
     let fileRead = 0;
@@ -207,7 +245,7 @@
         });
         if (requestId !== fileRead || !dialog.open) return;
         if (backup?.format !== format || backup.version !== 1 || !names.includes(backup.name) || !object(backup.data) ||
-          !Number.isFinite(Date.parse(backup.savedAt)) || keys.slice(0, -1).some(key => !Object.hasOwn(backup.data, key)) ||
+          !Number.isFinite(Date.parse(backup.savedAt)) || requiredKeys.some(key => !Object.hasOwn(backup.data, key)) ||
           Object.keys(backup.data).some(key => !keys.includes(key)) ||
           keys.some((key, index) => backup.data[key] != null && ((index > 0 && !object(backup.data[key])) || !valid[index](backup.data[key])))) throw new Error('Invalid backup');
         if (backup.name !== current) {
@@ -259,7 +297,7 @@
     location.reload();
   });
 
-  window.StudyProfiles = { ready, get, set, leaderboard, shared, hosted, get name() { return current; } };
+  window.StudyProfiles = { ready, get, set, leaderboard, syncCompetition, shared, hosted, cloudRanking, get name() { return current; } };
   setupBackup();
   restore();
 })();

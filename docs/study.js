@@ -33,7 +33,7 @@ const tips = {
 };
 
 const tabNames = { all: '全部原文', memory: '背诵内容', blue: '理解内容' };
-const viewNames = { practice: '学习训练场', quest: '计算闯关', mastery: '考前背会', coach: '带背与理解', exam: '考前模拟卷', read: '资料原文', recall: '背诵自测', math: '计算练习', search: '搜索原文' };
+const viewNames = { practice: '学习训练场', memoryQuest: '零基础闯关', quest: '计算闯关', mastery: '考前背会', coach: '带背与理解', exam: '考前模拟卷', read: '资料原文', recall: '背诵自测', math: '计算练习', search: '搜索原文' };
 const partText = parts => parts.map(([text]) => text).join('');
 const isVisible = ([text, blue], mode) => text.trim() && (mode === 'all' || blue === (mode === 'blue'));
 const chapterName = chapter => partText(chapter.heading).replace(/^[一二三四五六七八]、/, '').replace(/\s*【[^】]*】\s*$/, '').trim();
@@ -96,13 +96,13 @@ function sectionBody(section, mode) {
   return section.blocks.filter(block => relevant(block, mode)).map(block => formatBlock(block, mode)).join('');
 }
 
-function masteryPoints(section) {
-  const memoryText = parts => partText(parts.filter(([, blue]) => !blue));
-  return section.blocks.filter(block => relevant(block, 'memory')).flatMap(block => {
-    if (block.kind !== 'table') return [{ text: memoryText(block.runs), html: formatParts(block.runs, 'memory') }];
+function masteryPoints(section, mode = 'memory') {
+  const sourceText = parts => partText(parts.filter(([, blue]) => blue === (mode === 'blue')));
+  return section.blocks.filter(block => relevant(block, mode)).flatMap(block => {
+    if (block.kind !== 'table') return [{ text: sourceText(block.runs), html: formatParts(block.runs, mode) }];
     return block.rows.map(row => {
-      const cells = row.map(cell => ({ text: cell.paragraphs.map(memoryText).join('\n'),
-        html: cell.paragraphs.map(parts => formatParts(parts, 'memory')).join('<br>') })).filter(cell => cell.text.trim());
+      const cells = row.map(cell => ({ text: cell.paragraphs.map(sourceText).join('\n'),
+        html: cell.paragraphs.map(parts => formatParts(parts, mode)).join('<br>') })).filter(cell => cell.text.trim());
       return { text: cells.map(cell => cell.text).join(' '), html: `<span class="memory-table-row">${cells.map(cell => `<span>${cell.html}</span>`).join('')}</span>` };
     }).filter(point => point.text.trim());
   });
@@ -415,7 +415,7 @@ function drawBlueprint(canvas, marks = []) {
 
 function render() {
   renderNav();
-  ({ practice: practice.render, quest: quest.render, mastery: mastery.render, coach: coach.render, exam: exam.render, read: renderRead, recall: renderRecall, math: renderMath, search: renderSearch })[state.view]();
+  ({ practice: practice.render, memoryQuest: memoryQuest.render, quest: quest.render, mastery: mastery.render, coach: coach.render, exam: exam.render, read: renderRead, recall: renderRecall, math: renderMath, search: renderSearch })[state.view]();
 }
 
 function closeMenu() {
@@ -504,6 +504,7 @@ document.addEventListener('click', event => {
   const { view, chapter, filter, jump, result, action, slide } = control.dataset;
   if (view) {
     if (view === 'coach' && control.dataset.coachId) coach.open(control.dataset.coachId, control.dataset.coachLane, control.hasAttribute('data-coach-continuous'));
+    if (view === 'memoryQuest' && control.dataset.memorySection) memoryQuest.openSection(control.dataset.memorySection);
     if (view === 'math') {
       state.fromQuest = false;
       if (control.hasAttribute('data-open-tutor')) state.mathMode = 'guided';
@@ -652,7 +653,7 @@ const practice = window.createStudyPractice({
   main, escape: escapeHtml, drawBlueprint, readWord: openSection, readSlide: openSlideAnswer,
   slideQuestion: index => formatSlideBlocks(slides[index].blocks),
   slideSolution: auditedSolution,
-  homeSummaries: () => ({ mastery: mastery.summary(), quest: quest.summary(), coach: coach.summary() }),
+  homeSummaries: () => ({ mastery: mastery.summary(), quest: quest.summary(), coach: coach.summary(), memoryQuest: memoryQuest.summary() }),
 });
 
 const playStudySound = window.createStudySound();
@@ -681,6 +682,11 @@ const coach = window.createMemoryCoach({
   hasBlue: section => section.blocks.some(block => relevant(block, 'blue')),
   renderBlue: section => sectionBody(section, 'blue'), readWord: openSection, sound,
   checkSection: id => { goTo('mastery'); mastery.start(id, true); },
+});
+
+const memoryQuest = window.createMemoryQuest({
+  main, escape: escapeHtml, sections: allSections, pointsFor: masteryPoints,
+  chapterName, sectionName, renderBlue: section => sectionBody(section, 'blue'), sound,
 });
 
 try { setStudyFocus(sessionStorage.getItem(focusKey) === 'on'); }
