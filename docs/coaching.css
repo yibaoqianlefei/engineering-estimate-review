@@ -88,6 +88,27 @@ button.tutor-piece:active:not(:disabled) { transform: translateY(1px); }
 .principle-expression { border-left: 3px solid #a6b8e0; border-radius: 0 6px 6px 0; background: #f2f5fc; padding: 6px 9px; color: #2d4475; font-weight: 720; font-variant-numeric: tabular-nums; }
 .principle-example { color: #486253; border-top: 1px solid #e4ece6; padding-top: 7px; }
 .principle-example strong { display: inline-block; color: #326751; margin-right: 9px; white-space: nowrap; }
+.math-followup { border: 1px solid #dbe5f6; border-radius: 10px; background: #f7faff; margin-top: 13px; }
+.math-followup > summary { padding: 12px clamp(9px, 2vw, 15px); color: #324b79; font-weight: 740; line-height: 1.5; cursor: pointer; }
+.math-followup[open] > summary { border-bottom: 1px solid #e1e9f7; }
+.followup-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: clamp(10px, 2.2vw, 17px); color: var(--text); line-height: 1.65; }
+.followup-content h3 { color: #344b75; font-size: 1.05rem; }
+.followup-conditions { margin: 0; padding-left: 1.3em; }
+.followup-equation { background: #ecf2ff; border-radius: 6px; color: #324977; padding: 7px 10px; font-weight: 680; overflow-wrap: anywhere; }
+.followup-answer { padding: 7px 9px; border: 1px solid #dce5f4; border-radius: 8px; background: #fff; }
+.followup-answer > summary { color: #344d7e; cursor: pointer; font-weight: 690; }
+.followup-answer > p { margin-block: 7px 0; }
+.followup-content .scroll-table { max-width: 100%; border: 1px solid #dce5f4; border-radius: 7px; background: white; overscroll-behavior-inline: contain; }
+.followup-answer .scroll-table { margin-top: 7px; }
+.followup-table { width: 100%; min-width: 535px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.followup-table caption { text-align: start; padding: 7px 9px; font-weight: 720; color: #344d7e; }
+.followup-table th, .followup-table td { border: 1px solid #e4ebf6; padding: 7px 9px; text-align: start; vertical-align: top; font-size: .94rem; }
+.followup-table th { background: #f4f7fb; color: #33496c; }
+.followup-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 7px; }
+.followup-inputs label { display: grid; gap: 3px; font-size: .93rem; color: #354b73; font-weight: 650; }
+.followup-inputs input { min-width: 0; width: 100%; }
+.followup-field-status, .followup-result { font-size: .87rem; color: #416250; }
+.followup-field-status:empty { display: none; }
 .tutor-number-form { display: grid; gap: 5px; margin-top: 12px; font-weight: 680; }
 .tutor-number-form > div { display: flex; flex-wrap: wrap; gap: 7px; }
 .tutor-number-form input { flex: 1 1 148px; min-width: 0; }

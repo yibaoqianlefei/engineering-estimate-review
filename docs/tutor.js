@@ -226,6 +226,9 @@ window.createStudyTutor = ({ main, escape, originalBlocks, showOriginal, sound }
   const recordFor = source => progress[source] ??= { index: 0, steps: {} };
   const stepFor = record => record.steps[record.index] ??= newStep();
   const save = () => { try { window.StudyProfiles.set(key, progress); } catch { /* The current session remains usable. */ } };
+  const followups = window.createCalcFollowups({
+    main, escape, save, sound, draft: () => recordFor(2).followup ??= { values: {}, checked: false },
+  });
 
   function render(slideIndex) {
     const nextPage = slideIndex + 1;
@@ -269,7 +272,7 @@ window.createStudyTutor = ({ main, escape, originalBlocks, showOriginal, sound }
             ${step.demo ? '<button type="button" class="primary" data-tutor="imitated">我跟算了一遍</button>' : '<button type="button" class="secondary" data-tutor="show">看老师示范</button>'}`}
           ${step.built || step.hint || step.demo || step.done ? '<button type="button" class="secondary quiet" data-tutor="retry">重做这一步</button>' : ''}</div>
       </section>
-      ${finished ? `<div class="tutor-finish"><strong>完成带练 · ${independent} / ${lesson.steps.length} 步独立做出</strong><p class="tutor-transfer">${escape(lesson.takeaway)}</p><button type="button" class="primary" data-tutor="own">回原题独立做</button></div>` : ''}
+      ${finished ? `<div class="tutor-finish"><strong>完成带练 · ${independent} / ${lesson.steps.length} 步独立做出</strong><p class="tutor-transfer">${escape(lesson.takeaway)}</p><div class="round-actions"><button type="button" class="primary" data-tutor="own">回原题独立做</button>${source === 2 ? '<button type="button" class="secondary" data-action="math-followup">继续做含税造价续问</button>' : ''}</div></div>` : ''}
       ${lesson.note ? `<details class="tutor-note" data-guide-details="note"><summary>课件口径提醒</summary><p>${escape(lesson.note)}</p></details>` : ''}
     </section>`;
   }
@@ -370,5 +373,5 @@ window.createStudyTutor = ({ main, escape, originalBlocks, showOriginal, sound }
     update(guide, step.done ? '#tutor-feedback' : '#tutor-result');
   });
 
-  return { render };
+  return { render, renderFollowup: followups.render };
 };

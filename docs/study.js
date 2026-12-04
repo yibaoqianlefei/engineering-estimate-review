@@ -319,6 +319,7 @@ function renderMath() {
         </div>
         <div class="slide-stage${original ? '' : ' guided-stage'}" id="math-page-content" tabindex="-1">${original ? slideBody(slide) : guided ? tutor.render(state.slide) : principleBody(state.slide)}</div>
         ${original && state.slide !== 8 ? `<label class="math-scratch" for="math-draft">独立演算<textarea id="math-draft" spellcheck="false" maxlength="3000" rows="3" placeholder="写下计算基数、步骤和结果">${escapeHtml(mathDrafts.get(state.slide) ?? '')}</textarea></label>` : ''}
+        ${tutor.renderFollowup(state.slide)}
         <p class="slide-ref">${original && state.slide === 7 ? '<button type="button" class="secondary" data-slide="8">查看下一页原解</button> ' : ''}<a href="assets/calculation-source.pptx" download="工程估价A-计算题.pptx">下载计算题原课件</a></p>
       </article>
       <aside class="side-stack"><section class="card side-card"><h3>课件目录</h3><nav class="slide-list" aria-label="课件目录">${slides.map((item, index) => `
@@ -523,6 +524,14 @@ document.addEventListener('click', event => {
     state.slide += action === 'next-slide' ? 1 : -1;
     renderMath();
     main.querySelector(`[data-action="${action}"]:not(:disabled), [data-action="zoom-slide"]`)?.focus({ preventScroll: true });
+  }
+  if (action === 'math-followup') {
+    const followup = main.querySelector('#math-followup');
+    if (followup) {
+      followup.open = true;
+      followup.scrollIntoView({ block: 'start' });
+      followup.querySelector('summary').focus({ preventScroll: true });
+    }
   }
   if (action === 'math-original' || action === 'math-guided' || action === 'math-principles') {
     state.mathMode = action.slice('math-'.length);
