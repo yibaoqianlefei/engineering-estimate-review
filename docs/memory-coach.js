@@ -14,13 +14,12 @@ window.renderStudyHints = (id, escape) => {
     </div></details>`;
 };
 
-window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, renderBlue, checkSection, readWord, sound }) => {
+window.createMemoryCoach = ({ main, escape, sections, pointsFor, renderBlue, checkSection, readWord, sound }) => {
   const key = 'engineering-cost-memory-coach-v1';
   const original = new Map(sections.map(section => [section.id, section]));
   const memory = window.MEMORY_COACH;
   const blue = window.BLUE_COACH;
   const memoryIds = sections.filter(section => pointsFor(section).length).map(section => section.id);
-  const blueIds = sections.filter(hasBlue).map(section => section.id);
   const book = window.StudyProfiles.get(key) ?? { memory: {}, blue: {}, last: null };
   const pointLists = new Map(memoryIds.map(id => [id, pointsFor(original.get(id))]));
   const bear = window.StudyProfiles.name === '马韶涵';
@@ -31,9 +30,6 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
   let unavailable = false;
 
   const title = id => original.get(id).heading.map(([text]) => text).join('').trim();
-  const chapterTitle = id => original.get(id).chapter.heading.map(([text]) => text).join('').trim();
-  const finishedMemory = () => memoryIds.filter(id => book.memory[id]?.finished).length;
-  const finishedBlue = () => blueIds.filter(id => book.blue[id]).length;
 
   function save() {
     try { window.StudyProfiles.set(key, book); }
@@ -64,31 +60,8 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
     save();
   }
 
-  function nextUnread(ids, kind) {
-    return ids.find(id => kind === 'memory' ? !book.memory[id]?.finished : !book.blue[id]) ?? ids[0];
-  }
-
-  function map() {
-    const ids = lane === 'memory' ? memoryIds : blueIds;
-    const resume = book.last?.kind === lane && ids.includes(book.last.id) &&
-      (lane === 'memory' ? !book.memory[book.last.id]?.finished : !book.blue[book.last.id]);
-    const next = resume ? book.last.id : nextUnread(ids, lane);
-    const progress = lane === 'memory' ? finishedMemory() : finishedBlue();
-    main.innerHTML = `<header class="coach-hero card">
-      <div><h1 id="coach-title" tabindex="-1">带背与理解</h1><p>顺着速记线索和原文连续背，再盖住试一遍。</p>
-      <div class="round-actions"><button class="primary" type="button" data-memory-coach="open" data-id="${next}" data-lane="${lane}">${resume ? '接着上次学' : lane === 'memory' ? '开始跟背' : '开始理解'}</button></div></div>
-      ${buddy('先专心学眼前这一小节。')}
-    </header>
-    <div class="coach-list-head"><div class="tabs" role="group" aria-label="带背与理解类型"><button type="button" data-memory-coach="lane" data-lane="memory" aria-pressed="${lane === 'memory'}">带背 ${memoryIds.length} 节</button><button type="button" data-memory-coach="lane" data-lane="blue" aria-pressed="${lane === 'blue'}">蓝字理解 ${blueIds.length} 节</button></div>
-    <span>${progress} / ${ids.length} 节${lane === 'memory' ? '已跟背' : '已对照'}</span></div>
-    <div class="coach-grid">${ids.map(id => {
-      const done = lane === 'memory' ? book.memory[id]?.finished : book.blue[id];
-      return `<button type="button" class="card coach-tile" data-memory-coach="open" data-lane="${lane}" data-id="${id}"><span><strong>${escape(title(id))}</strong><small>${escape(lane === 'memory' ? memory[id].name : chapterTitle(id))}${lane === 'memory' && window.isDefinitionSection(id) ? ' · 定义分段' : ''}</small></span>${done ? `<span class="coach-done">${lane === 'memory' ? '已跟背' : '已对照'}</span>` : ''}</button>`;
-    }).join('')}</div>${warning()}`;
-  }
-
   function top(label) {
-    return `<div class="round-nav"><button type="button" class="secondary quiet" data-memory-coach="back">回带背与理解</button></div>
+    return `<div class="round-nav"><button type="button" class="secondary quiet" data-view="memoryQuest">回闯关地图</button></div>
       <span class="tag${lane === 'blue' ? ' blue-tag' : ''}">${escape(label)}</span><h1 id="coach-title" tabindex="-1">${escape(title(item))}</h1>`;
   }
 
@@ -147,12 +120,11 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
   function understanding() {
     const lesson = blue[item];
     const viewed = !!book.blue[item];
-    const index = blueIds.indexOf(item);
     main.innerHTML = `<div class="coach-screen">${top('蓝字理解')}<article class="card coach-work blue-coach-work">
       ${buddy('把关系想通，再用自己的话讲一遍。', true)}<section class="coach-exercise"><h2>${escape(lesson.prompt)}</h2>
       <details class="coach-blue-source"><summary>对照这一节的蓝色原文</summary><div>${renderBlue(original.get(item))}</div></details>
       ${viewed ? `<div class="coach-blue-explanation" id="coach-explanation" tabindex="-1"><h3>理解线索</h3><p>${escape(lesson.explain)}</p></div>` : ''}
-      <div class="round-actions">${viewed ? (index + 1 < blueIds.length ? `<button type="button" class="primary" data-memory-coach="open" data-lane="blue" data-id="${blueIds[index + 1]}">去下一个理解点</button>` : '<button type="button" class="primary" data-memory-coach="back">回理解清单</button>')
+      <div class="round-actions">${viewed ? `<button type="button" class="primary" data-view="memoryQuest" data-memory-section="${item}" data-memory-lane="blue">练本节蓝字复述</button>`
         : '<button type="button" class="primary" data-memory-coach="understand">看看怎么理解</button>'}
       <button type="button" class="secondary" data-memory-coach="raw">查看完整小节</button>
       ${memory[item] ? `<button type="button" class="secondary" data-memory-coach="open" data-lane="memory" data-id="${item}">跟背本节要求</button>` : ''}</div>
@@ -160,8 +132,8 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
   }
 
   function render() {
-    if (!item) map();
-    else if (lane === 'memory') guide();
+    if (!item) return;
+    if (lane === 'memory') guide();
     else understanding();
     cheering = false;
   }
@@ -183,12 +155,6 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
     if (!control) return;
     const { memoryCoach: action, id, lane: kind, index } = control.dataset;
     if (action === 'open') { open(id, kind); sound('page'); redraw('#coach-title', true); return; }
-    if (action === 'lane' || action === 'back') {
-      if (kind) lane = kind;
-      item = null;
-      redraw(kind ? `.coach-list-head [data-lane="${kind}"]` : '#coach-title', !kind);
-      return;
-    }
     if (action === 'test') { checkSection(item); return; }
     if (action === 'raw') { readWord(item); return; }
     if (action === 'understand') {
@@ -224,5 +190,5 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, hasBlue, render
     redraw(focus, action === 'restart' || record.stage === 'done');
   });
 
-  return { render, open, summary: () => `${finishedMemory()} / ${memoryIds.length} 节已跟背` };
+  return { render, open };
 };

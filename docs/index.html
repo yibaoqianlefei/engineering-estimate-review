@@ -7,13 +7,13 @@
   <meta name="description" content="每天做一组工程造价小挑战，按原文背诵、理解和练习计算题。">
   <meta name="theme-color" content="#f7f6fc">
   <title>工程造价复习</title>
-  <link rel="stylesheet" href="study.css?v=8f4cdb52ea1e">
-  <link rel="stylesheet" href="practice.css?v=e31203afb7dd">
+  <link rel="stylesheet" href="study.css?v=44aa81a525e7">
+  <link rel="stylesheet" href="practice.css?v=cfb9359a1663">
   <link rel="stylesheet" href="exam.css?v=04f26f46770e">
-  <link rel="stylesheet" href="coaching.css?v=e69378c73253">
-  <link rel="stylesheet" href="quest.css?v=71bc80224199">
-  <link rel="stylesheet" href="memory-coach.css?v=0af12f48b8e0">
-  <link rel="stylesheet" href="memory-quest.css?v=7924f4f39b05">
+  <link rel="stylesheet" href="coaching.css?v=139a11b28510">
+  <link rel="stylesheet" href="quest.css?v=c88898bbd18b">
+  <link rel="stylesheet" href="memory-coach.css?v=048aa5884d4d">
+  <link rel="stylesheet" href="memory-quest.css?v=62ecba22baba">
   <script defer src="profiles.js?v=841f4dde061a"></script>
   <script defer src="study-sound.js?v=e0da9470abc2"></script>
   <script defer src="assets/word-data.js?v=48373693a59a"></script>
@@ -21,53 +21,49 @@
   <script defer src="calc-audit.js?v=855e9d96e83a"></script>
   <script defer src="calc-exam-examples.js?v=cb30e59fa501"></script>
   <script defer src="practice-data.js?v=9f5fb96bfc92"></script>
-  <script defer src="practice.js?v=d2ccf2cfe21a"></script>
+  <script defer src="practice.js?v=a537c0118feb"></script>
   <script defer src="exam.js?v=4c8188876c5d"></script>
-  <script defer src="mastery.js?v=de658ad5cf26"></script>
+  <script defer src="mastery.js?v=be3da209e67f"></script>
   <script defer src="calc-principles.js?v=0e8e1a287ff3"></script>
   <script defer src="calc-followups.js?v=2e16f3b99fbd"></script>
   <script defer src="tutor.js?v=538300c2a062"></script>
   <script defer src="quest-data.js?v=a7075ba2ca87"></script>
-  <script defer src="quest.js?v=2dd5bf3fb169"></script>
+  <script defer src="quest.js?v=3a7aea1e8d85"></script>
   <script defer src="memory-coach-data.js?v=7ec57b18c97e"></script>
   <script defer src="definition-hints.js?v=d33ce270fd4c"></script>
-  <script defer src="memory-coach.js?v=5a232215be36"></script>
-  <script defer src="memory-quest.js?v=663e5d4fc782"></script>
-  <script defer src="study.js?v=f6c1d14ae19d"></script>
+  <script defer src="memory-coach.js?v=20b15c54ed20"></script>
+  <script defer src="memory-quest.js?v=4ed961e530c1"></script>
+  <script defer src="study.js?v=567515e07766"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到学习内容</a>
   <section id="profile-gate" aria-labelledby="profile-gate-title">
     <div class="gate-panel">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-      <h1 id="profile-gate-title">工程造价双人训练场</h1>
+      <h1 id="profile-gate-title">工程造价闯关</h1>
       <p>输入姓名，进入自己的复习进度。</p>
       <form id="profile-form">
         <label class="sr-only" for="profile-name">姓名</label>
         <input id="profile-name" type="text" autocomplete="off" maxlength="12" required placeholder="输入姓名">
-        <button class="primary" type="submit">进入训练场</button>
+        <button class="primary" type="submit">开始闯关</button>
         <p id="profile-message" role="status"></p>
       </form>
     </div>
   </section>
   <aside class="rail" id="rail" aria-label="学习导航" hidden>
     <div class="rail-scroll" tabindex="0" role="region" aria-label="学习入口与章节目录">
-    <button class="brand" data-view="practice" type="button">
+    <button class="brand" data-view="memoryQuest" type="button">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span><strong>工程造价</strong><small>复习笔记</small></span>
+      <span><strong>工程造价</strong><small>知识闯关</small></span>
     </button>
     <nav class="primary-nav" aria-label="学习方式">
-      <button class="nav-button" data-view="practice" type="button"><span class="icon icon-practice" aria-hidden="true"></span>学习训练场</button>
-      <button class="nav-button" data-view="memoryQuest" type="button"><span class="icon icon-quest" aria-hidden="true"></span>零基础闯关</button>
+      <button class="nav-button" data-view="memoryQuest" type="button"><span class="icon icon-card" aria-hidden="true"></span>闯关地图</button>
       <button class="nav-button" data-view="quest" type="button"><span class="icon icon-quest" aria-hidden="true"></span>计算闯关</button>
-      <button class="nav-button" data-view="mastery" type="button"><span class="icon icon-card" aria-hidden="true"></span>考前背会</button>
-      <button class="nav-button" data-view="coach" type="button"><span class="icon icon-book" aria-hidden="true"></span>带背与理解</button>
       <button class="nav-button" data-view="exam" type="button"><span class="icon icon-exam" aria-hidden="true"></span>考前模拟卷</button>
+      <button class="nav-button" data-view="practice" type="button"><span class="icon icon-practice" aria-hidden="true"></span>双人挑战</button>
       <button class="nav-button" data-view="read" type="button"><span class="icon icon-book" aria-hidden="true"></span>资料原文</button>
-      <button class="nav-button" data-view="recall" type="button"><span class="icon icon-card" aria-hidden="true"></span>背诵自测</button>
-      <button class="nav-button" data-view="math" type="button"><span class="icon icon-calc" aria-hidden="true"></span>计算练习</button>
     </nav>
-    <nav class="chapter-nav" aria-label="Word 章节目录">
+    <nav class="chapter-nav" aria-label="Word 章节目录" hidden>
       <h2>章节目录</h2>
       <div id="chapter-nav"></div>
     </nav>
@@ -80,7 +76,7 @@
     <header class="topbar">
       <div class="topbar-start">
         <button type="button" class="menu" aria-controls="rail" aria-expanded="false" aria-label="打开章节导航">☰</button>
-        <span id="breadcrumb">学习训练场</span>
+        <span id="breadcrumb">闯关地图</span>
       </div>
       <div class="profile-tools"><form id="search-form" class="search" role="search">
         <label class="sr-only" for="search-input">搜索原文关键词</label>

@@ -79,7 +79,7 @@ window.createStudyMastery = ({ main, escape, sections, chapters, pointList, rend
     const action = draft ? '继续上次背诵' : target ? '开始考前背诵' : '抽背易漏小节';
     main.innerHTML = `<header class="page-title exam-title"><div><h1 id="memory-title" tabindex="-1">考前背会</h1><p>12 月 9 日 14:00 考试（北京时间）</p></div><span class="tag" data-exam-countdown></span></header>
       <section class="card memory-dashboard">
-        <div class="memory-lead"><div><h2>两次闭卷达标</h2><p>每节完整背出两次，分两天完成。漏项逐条核对，蓝字按理解内容学习。</p></div><div class="coach-actions"><button class="secondary" type="button" data-view="coach">先看看带背技巧</button><button class="primary" type="button" data-memory="start" data-id="${reassess.id}">${action}</button></div></div>
+        <div class="memory-lead"><div><h2>两次闭卷达标</h2><p>每节完整背出两次，分两天完成。漏项逐条核对，蓝字按理解内容学习。</p></div><div class="coach-actions"><button class="secondary" type="button" data-view="memoryQuest">回闯关地图</button><button class="primary" type="button" data-memory="start" data-id="${reassess.id}">${action}</button></div></div>
         <div class="memory-meter"><strong>${current.stable ?? 0} / ${tasks.length} 节达标</strong><progress value="${current.stable ?? 0}" max="${tasks.length}" aria-label="跨日背诵达标进度"></progress></div>
         <div class="memory-metrics"><span><b>${current.first ?? 0}</b> 今日待首背</span><span><b>${current.review ?? 0}</b> 待跨日复背</span><span><b>${current.needs ?? 0}</b> 需补漏</span></div>
         ${plan()}

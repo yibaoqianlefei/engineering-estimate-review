@@ -1,7 +1,5 @@
 .icon-quest { border: 1.55px solid currentColor; border-radius: 4px; }
 .icon-quest::before { content: ''; position: absolute; inset: 3px 4px 4px 4px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(32deg) translate(-1px, -1px); }
-.home-study-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.quest-promo { background: #f7f1ff; border-color: #e5d8fa; }
 .math-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 13px; }
 .math-modes .math-tabs { margin: 0; }
 
@@ -17,12 +15,6 @@
 .quest-cover p { margin-top: 9px; color: #f1e9ff; line-height: 1.64; }
 .quest-cover-actions { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 17px; }
 .quest-cover-actions strong { color: #e8dcff; font-variant-numeric: tabular-nums; }
-.quest-nodes { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 16px; }
-.quest-node { min-width: 42px; min-height: 36px; border: 1px solid #f0dcff8f; border-radius: 8px; background: #4f2aab77; color: #fff; font-size: .88rem; font-weight: 740; }
-.quest-node:hover { background: #fff2; }
-.quest-node.pass { background: #9be5d4; color: #104b43; border-color: #d3fff4; }
-.quest-node.review, .quest-node.wait { background: #e0ccff; color: #40217b; border-color: #f0dfff; }
-.quest-node.repair { background: #ffe2ad; color: #633b0d; border-color: #fff0d6; }
 .quest-map-head { display: flex; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; align-items: baseline; margin: 22px 0 10px; }
 .quest-map-head h2 { font-size: clamp(1.17rem, 2.2vw, 1.53rem); }
 .quest-map-head p { color: var(--muted); font-size: .9rem; }
@@ -72,7 +64,6 @@
 
 @media (max-width: 850px) { .quest-grid { grid-template-columns: 1fr; } }
 @media (max-width: 690px) {
-  .home-study-links { grid-template-columns: 1fr; }
   .quest-cover { padding: 19px; }
   .quest-level { padding-inline: 8px; }
   .quest-level-copy > span { font-size: .83rem; }

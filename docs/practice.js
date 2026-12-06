@@ -1,13 +1,12 @@
 'use strict';
 
-window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide, slideQuestion, slideSolution, homeSummaries }) => {
+window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide, slideQuestion, slideSolution }) => {
   const bank = window.PRACTICE_BANK;
   const byId = new Map(bank.map(item => [item.id, item]));
   const tested = bank.filter(item => !item.blue);
-  const blue = bank.filter(item => item.blue);
   const key = 'engineering-cost-practice-v1';
   const intervals = [1, 3, 7, 14];
-  const modeName = { daily: '今日挑战', review: '错题复练', free: '自由挑战', blue: '蓝字理解' };
+  const modeName = { daily: '今日挑战', review: '错题复练' };
   const kindName = { blank: '原文补全', order: '流程排序', match: '原文配对', numeric: '原题对数' };
   const roundSize = 5;
   const dayKey = window.getStudyDay;
@@ -64,15 +63,7 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
       .sort((a, b) => rank(a, day) - rank(b, day));
   }
 
-  function dayStreak(today) {
-    let day = notebook.days[today]?.count ? today : moveDay(today, -1);
-    let streak = 0;
-    while (notebook.days[day]?.count) { streak += 1; day = moveDay(day, -1); }
-    return streak;
-  }
-
   function recordAnswer(item, correct) {
-    if (item.blue) return;
     const today = dayKey();
     const old = notebook.records[item.id];
     const counts = notebook.days[today] ??= { count: 0 };
@@ -96,7 +87,7 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
   }
 
   function validRound(round) {
-    return Array.isArray(round?.ids) && round.ids.length > 0 && round.ids.every(id => byId.has(id));
+    return Array.isArray(round?.ids) && round.ids.length > 0 && round.ids.every(id => byId.has(id) && !byId.get(id).blue);
   }
 
   function finished(round) {
@@ -115,7 +106,7 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
       const previous = notebook.extras[mode];
       if (!items && validRound(previous) && !finished(previous)) active = previous;
       else {
-        const pool = items ?? ({ review: () => dueItems(today).slice(0, roundSize), free: () => buildRound(today, seed), blue: () => blue })[mode]();
+        const pool = items ?? dueItems(today).slice(0, roundSize);
         if (!pool.length) return;
         active = notebook.extras[mode] = newRound(mode, pool, seed);
       }
@@ -123,21 +114,6 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
     save();
     screen = 'round';
     redraw('practice-title', true);
-  }
-
-  function weeklyActivity(today) {
-    const days = Array.from({ length: 7 }, (_, index) => moveDay(today, index - 6));
-    const max = Math.max(5, ...days.map(day => notebook.days[day]?.count ?? 0));
-    return `<section class="card activity-card" aria-label="近七天学习记录">
-      <div class="activity-head"><h2>近 7 天</h2><span>${dayStreak(today)} 天连续练习</span></div>
-      <ol class="activity-bars">${days.map(day => {
-        const [month, date] = day.split('-').slice(1).map(Number);
-        const count = notebook.days[day]?.count ?? 0;
-        return `<li ${day === today ? 'class="is-today"' : ''} aria-label="${month}月${date}日，练习 ${count} 题">
-          <span class="activity-count" aria-hidden="true">${count || ''}</span><span class="activity-bar" aria-hidden="true" style="--fill:${count ? Math.max(7, count / max * 100) : 0}%"></span><span>${day === today ? '今天' : `${month}.${date}`}</span>
-        </li>`;
-      }).join('')}</ol>
-    </section>`;
   }
 
   function competitionCard() {
@@ -163,7 +139,6 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
   }
 
   function renderHome() {
-    const summaries = homeSummaries();
     const today = dayKey();
     const daily = notebook.daily?.day === today && validRound(notebook.daily.round) ? notebook.daily.round : null;
     const due = dueItems(today).length;
@@ -176,37 +151,20 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
       <canvas aria-hidden="true" width="1080" height="540"></canvas>
       <div class="hero-content">
         <p class="training-date">${escape(dateLabel)}</p>
-        <h1 id="practice-title" tabindex="-1">${complete ? '今日挑战完成' : '今天练一组'}</h1>
-        <p>${complete ? '复练错题，或自由练一组。' : '答一题，点亮图里一栋楼。'}</p>
+        <h1 id="practice-title" tabindex="-1">双人挑战</h1>
+        <p>${complete ? '今日挑战已完成，可以回看答题结果。' : `完成今天的 ${total} 道挑战题，答对一题点亮一栋楼。`}</p>
         <div class="hero-actions">
           <button class="hero-primary" type="button" data-practice="daily">${complete ? '查看今日结果' : done ? '继续今日挑战' : '开始今日挑战'}</button>
           <span class="hero-counter" aria-label="今日答题进度 ${done} / ${total}">${done} / ${total} 题</span>
+          ${due || reviewOpen ? `<button class="hero-secondary" type="button" data-practice="review">${reviewOpen ? '继续复练' : `复练 ${due} 道错题或到期题`}</button>` : ''}
         </div>
         <div class="hero-checkpoints" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i < done ? 'lit' : ''}"></i>`).join('')}</div>
       </div>
     </section>
-    <div class="home-study-links">
-      <div class="card exam-home-banner"><div><h2>零基础闯关</h2><p>${escape(summaries.memoryQuest)}</p></div><button class="primary" type="button" data-view="memoryQuest">打开学习路线</button></div>
-      <div class="card exam-home-banner quest-promo"><div><h2>计算闯关</h2><p id="home-quest-status">${escape(summaries.quest)}</p></div><button class="primary" type="button" data-view="quest">进入闯关</button></div>
-      <div class="card exam-home-banner"><div><h2>考前背会</h2><p id="home-mastery-status">${escape(summaries.mastery)}</p><p id="home-coach-status">${escape(summaries.coach)}</p></div><div class="coach-actions"><button class="secondary" type="button" data-view="coach">开始带背</button><button class="secondary" type="button" data-view="mastery">背诵清单</button></div></div>
-      <div class="card exam-home-banner"><div><h2>考前模拟卷</h2><p>12月9日 14:00 考试 <span data-exam-countdown></span></p></div><button class="secondary" type="button" data-view="exam">打开模拟卷</button></div>
-      <div class="card exam-home-banner"><div><h2>老师带做</h2><p>用 PPT 原题学会认题型、选公式和验算</p></div><button class="secondary" type="button" data-view="math" data-open-tutor>跟着做</button></div>
-    </div>
-    <div class="practice-overview">
-      <section class="practice-routes" aria-label="练习路线">
-        <h2>选一条练习路线</h2>
-        <div class="route-list">
-          ${route('review', '↻', '错题或到期题优先。', reviewOpen ? '继续复练' : due ? `${due} 题待复练` : '暂无待复练', !due && !reviewOpen)}
-          ${route('free', '✦', '随时练一组，原题随练随查。', resumable('free') ? '继续上次练习' : '开始自由挑战')}
-          ${route('blue', '≈', '边看原文边配对。', resumable('blue') ? '继续理解练习' : `${blue.length} 组可探索`)}
-        </div>
-      </section>
-      <div class="home-side">${weeklyActivity(today)}${competitionCard()}</div>
-    </div>
+    <div class="practice-ranking">${competitionCard()}</div>
     ${storageHint()}`;
     drawBlueprint(main.querySelector('canvas'), daily?.answers ?? []);
     refreshRanking();
-    window.refreshStudyCountdown();
   }
 
   function resumable(mode) {
@@ -216,12 +174,6 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
 
   function storageHint() {
     return storageWorks ? '' : '<p class="practice-storage" role="status">当前浏览器无法保存练习进度。</p>';
-  }
-
-  function route(mode, icon, description, label, disabled = false) {
-    return `<button class="card route-card route-${mode}" type="button" data-practice="${mode}" ${disabled ? 'disabled' : ''}>
-      <span class="route-icon" aria-hidden="true">${icon}</span><span class="route-copy"><strong>${modeName[mode]}</strong><span>${description}</span></span><span class="route-label">${label}</span>
-    </button>`;
   }
 
   function orderFor(item, count) {
@@ -261,7 +213,6 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
     if (item.kind === 'match') {
       const indices = orderFor(item, item.entries.length);
       return `<p class="question-instruction">先点左栏，再点右栏配对。再次选中可修改。</p>
-        ${item.blue ? `<details class="blue-reference"><summary>展开蓝字对照</summary>${originalAnswer(item)}</details>` : ''}
         <div class="match-board">
           <div class="match-column match-left" role="group" aria-label="配对左栏">
             ${item.entries.map(([label], index) => `<button class="match-option" type="button" data-practice="left" data-option="${index}" aria-pressed="${draft.left === index}" ${reviewed ? 'disabled' : ''}>${escape(label)}${draft.links[index] === null ? '' : `<span class="match-badge" aria-label="已配对 ${letters[indices.indexOf(draft.links[index])]}">${letters[indices.indexOf(draft.links[index])]}</span>`}</button>`).join('')}
@@ -290,20 +241,20 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
     const draft = answerState(item);
     const result = active.answers[active.index];
     const reviewed = !!result;
-    const cue = reviewed ? result.correct ? '答对了' : item.blue ? '一起对照原文' : '已加入复练' : '';
+    const cue = reviewed ? result.correct ? '答对了' : '已加入复练' : '';
     const track = draft.sequence?.length ?? draft.links?.filter(index => index !== null).length;
     main.innerHTML = `<div class="training-round">
       <div class="round-nav">
         <div class="round-tools">
-          <button class="secondary quiet" type="button" data-practice="home">回训练场</button>
+          <button class="secondary quiet" type="button" data-practice="home">回双人挑战</button>
         </div>
         <span class="round-mode">${modeName[active.mode]}<span aria-hidden="true"> · </span>${active.index + 1} / ${active.ids.length} 题</span>
       </div>
       <div class="round-progress" role="progressbar" aria-label="本轮进度" aria-valuenow="${active.answers.length}" aria-valuemin="0" aria-valuemax="${active.ids.length}">
         ${active.ids.map((_, i) => `<i class="${active.answers[i] ? (active.answers[i].correct ? 'right' : 'retry') : i === active.index ? 'current' : ''}"></i>`).join('')}
       </div>
-      <article class="card work-card${item.blue ? ' blue-work' : ''}">
-        <span class="tag${item.blue ? ' blue-tag' : ''}">${item.blue ? '蓝字理解' : kindName[item.kind]}</span>
+      <article class="card work-card">
+        <span class="tag">${kindName[item.kind]}</span>
         <h1 id="practice-title" tabindex="-1">${escape(item.title)}</h1>
         ${questionBody(item, draft, reviewed)}
         <div class="round-actions">
@@ -320,17 +271,16 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
 
   function renderSummary() {
     const correct = active.answers.filter(answer => answer.correct).length;
-    const collect = active.mode !== 'blue';
     const allCorrect = correct === active.ids.length;
     main.innerHTML = `<section class="card round-summary">
       <div class="summary-visual ${allCorrect ? 'all-correct' : ''}" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><b>✓</b></div>
       <p class="summary-mode">${modeName[active.mode]}</p>
-      <h1 id="practice-title" tabindex="-1">${collect ? '这组练完了' : '蓝字理解练完了'}</h1>
-      <p>${collect ? `${correct} / ${active.ids.length} 题答对` : `已完成 ${active.ids.length} 组原文配对`}</p>
-      ${collect ? `<ul class="summary-list" aria-label="每题结果">${active.ids.map((id, index) => `<li><span>${escape(byId.get(id).title)}</span><b class="${active.answers[index].correct ? 'passed' : 'retry'}">${active.answers[index].correct ? '正确' : '待复练'}</b></li>`).join('')}</ul>` : ''}
+      <h1 id="practice-title" tabindex="-1">这组练完了</h1>
+      <p>${correct} / ${active.ids.length} 题答对</p>
+      <ul class="summary-list" aria-label="每题结果">${active.ids.map((id, index) => `<li><span>${escape(byId.get(id).title)}</span><b class="${active.answers[index].correct ? 'passed' : 'retry'}">${active.answers[index].correct ? '正确' : '待复练'}</b></li>`).join('')}</ul>
       <div class="summary-actions">
-        ${collect && !allCorrect ? '<button class="primary" type="button" data-practice="redo">复练本轮错题</button>' : ''}
-        <button class="${collect && !allCorrect ? 'secondary' : 'primary'}" type="button" data-practice="home">回训练场</button>
+        ${!allCorrect ? '<button class="primary" type="button" data-practice="redo">复练本轮错题</button>' : ''}
+        <button class="${allCorrect ? 'primary' : 'secondary'}" type="button" data-practice="home">回双人挑战</button>
       </div>
     </section>${storageHint()}`;
   }
@@ -358,10 +308,7 @@ window.createStudyPractice = ({ main, escape, drawBlueprint, readWord, readSlide
 
   function redraw(target, reset = false) {
     const scroll = window.scrollY;
-    const detailsOpen = main.querySelector('.blue-reference')?.open;
     render();
-    const details = main.querySelector('.blue-reference');
-    if (details && detailsOpen && !reset) details.open = true;
     window.scrollTo(0, reset ? 0 : scroll);
     const element = typeof target === 'string' ? document.getElementById(target) : target?.();
     element?.focus({ preventScroll: true });

@@ -1,17 +1,11 @@
 'use strict';
 
-window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, sectionName, renderBlue, sound }) => {
+window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, sectionName, renderBlue, sound, assessment, calculation }) => {
   const key = 'engineering-cost-memory-quest-v1';
   const day = window.getStudyDay;
   const saved = window.StudyProfiles.get(key);
   const book = { records: saved?.records ?? {}, matches: saved?.matches ?? {} };
-  const routes = {
-    match: ['术语配对', '把容易混的说法配对，答完看原文。'],
-    memory: ['逐字默写', '一小组一小组练，遮住后逐字核对。'],
-    blue: ['蓝字小老师', '自己讲一遍，再对照蓝字原文。'],
-    review: ['守关复测', '今天漏掉的和间隔到期的优先练。'],
-    blueExact: ['蓝字逐字加练', '可把蓝字按原文逐条默写。'],
-  };
+  const routes = { course: '章节闯关', match: '术语配对', memory: '逐字默写', blue: '蓝字小老师', review: '守关复测', blueExact: '蓝字逐字加练' };
   const board = (id, source, title, pairs) => ({ id, section: sections.find(section => section.id === source), title, pairs, kind: 'match' });
   const matches = [
     board('early-pricing', 'c2s2', '前期阶段与计价文件', [
@@ -45,14 +39,22 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     }
   }
 
-  const learning = [...memory, ...blue, ...blueExact];
-  const banks = { match: matches, memory, blue, blueExact };
-  const normalRounds = ['match', 'memory', 'blue', 'review'];
+  const course = sections.flatMap(section => [...memory, ...blue].filter(item => item.section === section));
+  const learning = [...course, ...blueExact];
+  const banks = { course, match: matches, memory, blue, blueExact };
+  const chapters = [...new Set(sections.map(section => section.chapter))];
+  const quotas = [
+    ['c8s5', '人、材、机'],
+    ['c8s6', '施、预、概、估'],
+    ['c8s7', '全国、行业、地方、企业'],
+  ];
   const passed = items => items.filter(item => book.records[item.id]?.streak > 0).length;
   const due = () => learning.filter(item => book.records[item.id]?.due <= day());
   const matchCount = () => matches.filter(item => book.matches[item.id]).length;
   const bear = window.StudyProfiles.name === '马韶涵';
   let round = null;
+  let showingMap = true;
+  let openChapter = null;
   let unavailable = false;
 
   function save() {
@@ -91,58 +93,84 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     return `<button class="${style}" type="button" data-memory-quest="${action}" ${extra}>${label}</button>`;
   }
 
-  function summary() {
-    return `逐字默写 ${passed(memory)}/${memory.length} 组 · 蓝字讲懂 ${passed(blue)}/${blue.length} 节`;
+  function quotaComparison() {
+    return `<section class="memory-quota" aria-labelledby="memory-quota-title">
+      <h3 id="memory-quota-title">工程定额体系的三种分类</h3>
+      <p>先念三条线，再展开全称。概算别漏「或概算指标」，估算要写全「投资估算指标」。</p>
+      <div class="memory-quota-grid">${quotas.map(([id, cue]) => {
+        const { section, points } = memory.find(item => item.section.id === id);
+        return `<details><summary><strong>${escape(sectionName(section))}</strong><span>${cue}</span></summary>
+          <div class="memory-quota-source">${points.map(point => `<div>${point.html}</div>`).join('')}</div></details>`;
+      }).join('')}</div>
+    </section>`;
+  }
+
+  function chapterCard(chapter, suggested) {
+    const items = sections.filter(section => section.chapter === chapter);
+    const levels = course.filter(item => item.section.chapter === chapter);
+    const allDone = passed(levels) === levels.length;
+    const containsQuotas = items.some(section => section.id === quotas[0][0]);
+    return `<details class="memory-map-chapter" ${(openChapter ?? suggested?.section.chapter.id) === chapter.id ? 'open' : ''}>
+      <summary><span class="memory-map-chapter-name">${escape(chapterName(chapter))}</span>
+      <span class="memory-map-chapter-count">${passed(levels)}/${levels.length} 过关</span></summary>
+      <div class="memory-map-chapter-body">
+        ${button('start', allDone ? '重练本章' : '开始本章下一关', 'data-lane="course" data-course-chapter="' + chapter.id + '"', 'primary')}
+        ${containsQuotas ? quotaComparison() : ''}
+        <div class="memory-game-chapter">${items.map(section => {
+          const black = memory.filter(item => item.section === section);
+          const ideas = blue.filter(item => item.section === section);
+          return `<div><strong>${escape(sectionName(section))}</strong><span>
+            ${black.length ? `<button type="button" class="secondary quiet" data-view="coach" data-coach-id="${section.id}" data-coach-continuous>跟背</button>${button('start', '逐字默写 ' + passed(black) + '/' + black.length, 'data-lane="memory" data-section="' + section.id + '"')}` : ''}
+            ${ideas.length ? button('start', '蓝字复述 ' + passed(ideas) + '/' + ideas.length, 'data-lane="blue" data-section="' + section.id + '"') : ''}</span></div>`;
+        }).join('')}</div>
+      </div>
+    </details>`;
   }
 
   function map() {
-    const counts = { match: `${matchCount()}/${matches.length} 关`, memory: `${passed(memory)}/${memory.length} 组`,
-      blue: `${passed(blue)}/${blue.length} 节`, review: `${due().length} 组待复测` };
+    const reviewCount = due().length;
     const next = learning.map(item => book.records[item.id]?.due).filter(date => date > day()).sort()[0];
-    const recommended = !book.records[memory[0].id] ? 'memory' : due().length ? 'review'
-      : passed(memory) < memory.length ? 'memory' : passed(blue) < blue.length ? 'blue' : 'review';
-    const mainAction = { memory: '从第一条开始学', review: '开始今天的复测', blue: '开始蓝字讲解' }[recommended];
-    const actionLabel = recommended === 'memory' && Object.keys(book.records).length ? '继续逐字练习' : mainAction;
-    const chapterGroups = sections.filter((section, i) => i === 0 || sections[i - 1].chapter !== section.chapter);
+    const suggested = course.find(item => !book.records[item.id]?.streak);
+    const resume = round && round.at < round.steps.length;
+    const nextAction = reviewCount ? button('start', '复测 ' + reviewCount + ' 组', 'data-lane="review"', 'primary') : suggested
+      ? button('start', suggested === course[0] ? '从第一关开始' : '继续下一关', 'data-lane="course" data-course-chapter="' + suggested.section.chapter.id + '"', 'primary') : '';
     main.innerHTML = `<div class="memory-game">
       <header class="card memory-game-hero">
-        <div><h1 id="memory-game-title" tabindex="-1">零基础闯关</h1>
-          <p>第一次学，从一小组开始。先顺着线索读原文，盖住试写，核对后隔天再写一遍。</p>
-          <div class="round-actions">${recommended === 'review' && !due().length ? '' : button('start', actionLabel, 'data-lane="' + recommended + '"', 'primary')}
-            <button class="secondary" type="button" data-view="math" data-open-tutor>计算题从头学</button></div>
+        <div><h1 id="memory-game-title" tabindex="-1">闯关地图</h1>
+          <p>按章节学知识，过计算原题，最后做一套模拟卷。</p>
+          <div class="round-actions">${resume ? button('resume', '继续上轮', '', 'primary') : nextAction}
+            ${resume && reviewCount ? button('start', '复测 ' + reviewCount + ' 组', 'data-lane="review"') : ''}</div>
         </div>
         <img class="memory-game-pet" src="assets/buddy-${bear ? 'bear' : 'rabbit'}.png" alt="" width="156" height="156">
       </header>
-      <section class="memory-game-lanes" aria-label="闯关玩法">${normalRounds.map((lane, index) => `<article class="card memory-game-lane">
-        <span class="memory-game-marker" aria-hidden="true">${['↔', '✎', '☷', '↻'][index]}</span>
-        <div><h2>${routes[lane][0]}</h2><p>${routes[lane][1]}</p>
-          <span>${counts[lane]}${lane === 'review' && next ? ' · 下次 ' + next.slice(5) : ''}</span></div>
-        ${button('start', '进入' + routes[lane][0], 'data-lane="' + lane + '"' + (lane === 'review' && !due().length ? ' disabled' : ''))}
-      </article>`).join('')}</section>
-      <section class="card memory-game-plan"><h2>按章节学</h2>
-        <p>黑字 ${memory.length} 组。蓝字 ${blue.length} 节，先讲懂，也可以逐字加练。</p>
-        ${chapterGroups.map(({ chapter }) => {
-          const items = sections.filter(section => section.chapter === chapter);
-          return `<details><summary>${escape(chapterName(chapter))}</summary><div class="memory-game-chapter">${items.map(section => {
-            const black = memory.filter(item => item.section === section);
-            const ideas = blue.filter(item => item.section === section);
-            return `<div><strong>${escape(sectionName(section))}</strong><span>${black.length ? button('start', '逐字默写 ' + passed(black) + '/' + black.length, 'data-lane="memory" data-section="' + section.id + '"') : ''}
-              ${ideas.length ? button('start', '蓝字复述 ' + passed(ideas) + '/' + ideas.length, 'data-lane="blue" data-section="' + section.id + '"') : ''}</span></div>`;
-          }).join('')}</div></details>`;
-        }).join('')}
-        <div class="round-actions">${button('start', '蓝字逐字加练 ' + passed(blueExact) + '/' + blueExact.length, 'data-lane="blueExact"')}
-          <button type="button" class="secondary" data-view="quest">计算闯关</button>
-          <button type="button" class="secondary" data-view="mastery">整节闭卷背</button>
-          <button type="button" class="secondary" data-view="exam">考前模拟卷</button></div>
-      </section>${unavailable ? '<p role="status">闯关进度暂未保存。</p>' : ''}
+      <section class="card memory-game-plan" aria-labelledby="memory-map-course"><h2 id="memory-map-course">知识关 · ${chapters.length} 章</h2>
+        <p>逐字默写 ${passed(memory)}/${memory.length} 组 · 蓝字讲懂 ${passed(blue)}/${blue.length} 节
+        ${reviewCount ? ' · ' + reviewCount + ' 组待复测' : next ? ' · 下次复测 ' + next.slice(5) : ''}</p>
+        <progress value="${passed(course)}" max="${course.length}" aria-label="知识关进度"></progress>
+        ${chapters.map(chapter => chapterCard(chapter, suggested)).join('')}
+        <div class="round-actions">${button('start', '术语配对 ' + matchCount() + '/' + matches.length, 'data-lane="match"')}
+          ${button('start', '蓝字逐字加练', 'data-lane="blueExact"')}
+          <button type="button" class="secondary" data-view="mastery">整节闭卷验收</button></div>
+        <p>${escape(assessment())}</p>
+      </section>
+      <div class="memory-map-finishes">
+        <section class="card memory-game-plan"><h2>计算关</h2><p>${escape(calculation())}</p>
+          <div class="round-actions"><button type="button" class="secondary" data-view="quest">去计算闯关</button></div></section>
+        <section class="card memory-game-plan"><h2>考前模拟</h2><p>计算 40 分 · 填空、选择、简答各 20 分</p>
+          <div class="round-actions"><button type="button" class="secondary" data-view="exam">打开模拟卷</button></div></section>
+      </div>${unavailable ? '<p role="status">闯关进度暂未保存。</p>' : ''}
     </div>`;
   }
 
-  function begin(lane, sectionId, retry) {
+  function begin(lane, { sectionId, chapterId, retry } = {}) {
     const pool = lane === 'review' ? due() : banks[lane];
-    const items = retry ?? ordered(pool.filter(item => !sectionId || item.section.id === sectionId));
+    const selected = pool.filter(item => (!sectionId || item.section.id === sectionId) && (!chapterId || item.section.chapter.id === chapterId));
+    const pending = lane === 'course' ? selected.filter(item => !book.records[item.id]?.streak) : [];
+    const items = retry ?? ordered(pending.length ? pending : selected);
     if (!items.length) return;
-    round = { lane, steps: (sectionId ? items : items.slice(0, 5)).map(item => ({
+    openChapter = items[0].section.chapter.id;
+    showingMap = false;
+    round = { lane, steps: (sectionId || (chapterId && !pending.length) ? items : items.slice(0, 5)).map(item => ({
       item, phase: item.kind !== 'match' && lane !== 'review' && !book.records[item.id] ? 'study' : 'recall',
       used: 0, drafts: [], pairs: [], selection: {}, notice: '', rightOrder: item.pairs?.map((_, i) => i) ?? [],
     })), at: 0 };
@@ -225,7 +253,7 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
   }
 
   function render() {
-    if (!round) { map(); return; }
+    if (showingMap || !round) { map(); return; }
     const step = round.steps[round.at];
     const progress = round.steps.map(({ correct }, index) => {
       const state = correct === true ? 'right' : correct === false ? 'again' : '';
@@ -233,15 +261,19 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     }).join('');
     const result = () => {
       const retry = round.steps.filter(entry => !entry.correct);
+      const chapterId = round.steps[0].item.section.chapter.id;
+      const next = !retry.length && round.lane === 'course' && course.some(item => item.section.chapter.id === chapterId
+        && !book.records[item.id]?.streak && !round.steps.some(entry => entry.item === item));
       return `<h1 id="memory-game-title" tabindex="-1">这一轮练完啦</h1>
         <p>通过 ${round.steps.length - retry.length} 组${retry.length ? '，还有 ' + retry.length + ' 组待重练' : ''}。</p>
         ${retry.length ? `<ul>${retry.map(entry => '<li>' + escape(entry.item.title) + '</li>').join('')}</ul>` : ''}
         <div class="round-actions">${retry.length ? button('retry', '只重练漏掉的', '', 'primary') : ''}
-          ${button('map', '回闯关地图')}${round.lane === 'memory' ? '<button class="secondary" type="button" data-view="mastery">去整节闭卷背</button>' : ''}</div>`;
+          ${next ? button('start', '继续本章下一关', 'data-lane="course" data-course-chapter="' + chapterId + '"', 'primary') : ''}
+          ${button('map', '回闯关地图')}${round.lane === 'memory' ? '<button class="secondary" type="button" data-view="mastery">去整节闭卷验收</button>' : ''}</div>`;
     };
     main.innerHTML = `<div class="memory-game"><div class="round-nav">${button('map', '回闯关地图', '', 'secondary quiet')}</div>
       <div class="memory-game-progress" aria-label="本轮已做 ${round.at} / ${round.steps.length} 组">${progress}</div>
-      <article class="card memory-game-work">${step ? `<p class="memory-game-kicker">${routes[round.lane][0]} · ${round.at + 1}/${round.steps.length} · ${escape(chapterName(step.item.section.chapter))}</p>
+      <article class="card memory-game-work">${step ? `<p class="memory-game-kicker">${routes[round.lane]} · ${round.at + 1}/${round.steps.length} · ${escape(chapterName(step.item.section.chapter))}</p>
         <h1 id="memory-game-title" tabindex="-1">${escape(step.item.title)}</h1>${step.item.kind === 'match' ? matching(step) : step.item.kind === 'blue' ? oral(step) : exact(step)}
         ${step.phase === 'checked' && step.correct && book.records[step.item.id] ? `<p class="memory-game-kicker">下次复测 ${book.records[step.item.id].due.slice(5)}（北京时间）</p>` : ''}
       ` : result()}</article>${unavailable ? '<p role="status">闯关进度暂未保存。</p>' : ''}</div>`;
@@ -281,10 +313,11 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     const control = event.target.closest('[data-memory-quest]');
     if (!control) return;
     const action = control.dataset.memoryQuest;
-    if (action === 'map') { round = null; show(); return; }
-    if (action === 'start') { begin(control.dataset.lane, control.dataset.section); show(); return; }
+    if (action === 'map') { showingMap = true; show(); return; }
+    if (action === 'resume') { showingMap = false; show(); return; }
+    if (action === 'start') { begin(control.dataset.lane, { sectionId: control.dataset.section, chapterId: control.dataset.courseChapter }); show(); return; }
     if (action === 'next') { round.at++; show(); return; }
-    if (action === 'retry') { begin('review', null, round.steps.filter(step => !step.correct).map(step => step.item)); show(); return; }
+    if (action === 'retry') { begin('review', { retry: round.steps.filter(step => !step.correct).map(step => step.item) }); show(); return; }
     const step = round.steps[round.at];
     if (action === 'cover') { step.phase = 'recall'; show(step.item.kind === 'blue' ? undefined : 'textarea'); }
     if (action === 'hint') { step.used++; show(step.used === step.item.group.cues.length ? 'textarea' : '[data-memory-quest="hint"]', false); }
@@ -311,5 +344,10 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     }
   });
 
-  return { render, summary, openSection: id => begin('memory', id) };
+  return {
+    render,
+    showMap: () => { showingMap = true; },
+    openSection: (sectionId, lane = 'memory') => begin(lane, { sectionId }),
+    rememberSection: id => { openChapter = sections.find(section => section.id === id)?.chapter.id ?? openChapter; },
+  };
 };

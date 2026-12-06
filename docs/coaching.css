@@ -1,7 +1,3 @@
-.home-study-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-.home-study-links .exam-home-banner { margin: 0; align-items: start; }
-.home-study-links .exam-home-banner p span { margin: 2px 0 0; }
-.home-study-links .exam-home-banner button { align-self: center; }
 
 .memory-dashboard { padding: clamp(17px, 2.8vw, 29px); }
 .memory-lead { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -176,7 +172,6 @@ button.tutor-piece:active:not(:disabled) { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) { .tutor-piece.placed, .tutor-step-head .cheering { animation: none; } }
 
 @media (max-width: 1080px) {
-  .home-study-links { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
   .memory-lead { align-items: start; flex-direction: column; gap: 10px; }

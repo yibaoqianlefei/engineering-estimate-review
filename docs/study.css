@@ -91,13 +91,13 @@ h1, h2, h3, p { margin: 0; }
 .study-focus { background: #f4f7f5; }
 .study-focus .rail, .study-focus .sources, .study-focus .topbar .menu,
 .study-focus .topbar .search, .study-focus .topbar .sound-toggle, .study-focus #profile-switch,
-.study-focus .layout > .side-stack, .study-focus .training-hero canvas, .study-focus .home-side,
+.study-focus .layout > .side-stack, .study-focus .training-hero canvas, .study-focus .practice-ranking,
 .study-focus .coach-buddy, .study-focus .tutor-pet { display: none; }
 .study-focus .workspace { margin-left: 0; }
 .study-focus .topbar { background: #fcfffd; border-color: #dfe9e3; }
 .study-focus #breadcrumb { display: block; }
 .study-focus main { width: min(100%, 1050px); padding-bottom: 32px; }
-.study-focus .layout, .study-focus .practice-overview { grid-template-columns: minmax(0, 1fr); }
+.study-focus .layout { grid-template-columns: minmax(0, 1fr); }
 .study-focus main *, .study-focus main *::before, .study-focus main *::after { animation: none !important; }
 .study-focus #slide-dialog { width: min(100%, 1210px); }
 main, .sources { width: min(100%, var(--reading-width)); margin: 0 auto; padding-inline: clamp(24px, 3.25vw, 54px); }

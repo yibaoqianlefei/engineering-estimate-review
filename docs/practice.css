@@ -26,7 +26,7 @@
 .profile-tools { min-width: 0; display: flex; align-items: center; justify-content: end; gap: 9px; }
 #profile-switch { min-height: 37px; white-space: nowrap; padding: 5px 9px; }
 
-.home-side { display: grid; gap: 12px; min-width: 0; }
+.practice-ranking { max-width: 525px; margin-top: 14px; }
 .competition-card { padding: 14px 15px; }
 .competition-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
 .competition-head h2 { font-size: 1.02rem; }
@@ -52,67 +52,6 @@
 .hero-checkpoints i { flex: 1; height: 4px; border-radius: 2px; background: #e9d9ff4d; }
 .hero-checkpoints .lit { background: #dbf1ff; }
 
-.practice-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, .36fr);
-  gap: 22px;
-  align-items: start;
-  margin-top: 30px;
-}
-.practice-routes h2, .activity-head h2 { font-size: clamp(1.16rem, 2.1vw, 1.58rem); line-height: 1.35; letter-spacing: -.02em; }
-.practice-routes h2 { margin-bottom: 13px; }
-.route-list { display: grid; gap: 11px; }
-.route-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 14px 15px;
-  text-align: left;
-  min-height: 74px;
-  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
-  color: var(--ink);
-  --route-ink: #6941be;
-  --route-bg: #f0e9ff;
-}
-.route-card:disabled { opacity: .77; }
-.route-card:not(:disabled):hover { border-color: #baa4e7; box-shadow: 0 5px 13px #4629751a; transform: translateY(-2px); }
-.route-review { --route-ink: #ad561e; --route-bg: #fff1db; }
-.route-blue { --route-ink: #075e9b; --route-bg: #e9f5ff; }
-.route-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  color: var(--route-ink);
-  background: var(--route-bg);
-  font: 700 1.55rem/1 'Segoe UI Symbol', 'Segoe UI', sans-serif;
-}
-.route-copy { display: grid; gap: 3px; line-height: 1.45; }
-.route-copy strong { font-size: 1.04rem; }
-.route-copy > span { color: var(--muted); font-size: .89rem; }
-.route-label {
-  color: var(--route-ink);
-  background: var(--route-bg);
-  border-radius: 7px;
-  padding: 5px 8px;
-  font-weight: 700;
-  font-size: .82rem;
-  white-space: nowrap;
-}
-.activity-card { padding: 15px 15px 17px; margin-top: 45px; }
-.activity-head { display: flex; align-items: baseline; justify-content: space-between; gap: 7px; }
-.activity-head h2 { font-size: 1.02rem; white-space: nowrap; }
-.activity-head > span { color: var(--violet-deep); font-size: .83rem; font-weight: 700; }
-.activity-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; list-style: none; padding: 0; margin: 15px 0 0; }
-.activity-bars li { display: grid; grid-template-rows: 17px 69px 22px; place-items: center; gap: 1px; color: var(--muted); font-size: .73rem; font-variant-numeric: tabular-nums; }
-.activity-count { font-weight: 700; color: var(--violet-deep); }
-.activity-bar { position: relative; width: min(76%, 19px); height: 100%; border-radius: 5px; background: #f1ecf8; overflow: hidden; }
-.activity-bar::after { content: ''; position: absolute; inset: auto 0 0; height: var(--fill); background: #9e80e8; border-radius: 5px; }
-.is-today .activity-bar::after { background: var(--violet); }
-.is-today > span:last-child { color: var(--violet-deep); font-weight: 720; }
 .practice-storage { margin-top: 13px; color: #924b2c; line-height: 1.6; }
 
 .training-round, .round-summary { width: min(100%, 900px); margin-inline: auto; }
@@ -127,7 +66,6 @@
 .round-progress .retry { background: #d58547; }
 .work-card { padding: clamp(19px, 3.2vw, 38px); }
 .work-card h1 { margin: 9px 0 8px; font-size: clamp(1.45rem, 2.7vw, 2.22rem); line-height: 1.28; letter-spacing: -.024em; overflow-wrap: anywhere; }
-.work-card.blue-work { border-color: #cce2f7; }
 .question-instruction { color: var(--muted); line-height: 1.65; font-size: .95rem; margin-bottom: 15px; }
 .quiz-quote { margin: 0 0 18px; border-left: 4px solid #c09ff7; border-radius: 0 8px 8px 0; background: #f8f4ff; padding: 16px 15px; color: var(--text); line-height: 1.85; font-size: 1.06rem; overflow-wrap: anywhere; }
 .quiz-quote mark { color: var(--violet-deep); background: #eee3ff; border-bottom: 2px solid #a681ef; padding: 2px 6px; border-radius: 4px 4px 2px 2px; margin-inline: 2px; box-decoration-break: clone; }
@@ -163,9 +101,6 @@
 .match-right { justify-content: flex-start; }
 .match-right[aria-pressed="true"] { background: #f8f3ff; border-color: #ded0f2; }
 .match-badge { display: grid; place-items: center; flex: none; color: var(--violet-deep); background: #eae0ff; border-radius: 5px; font-size: .78rem; font-weight: 730; min-width: 19px; height: 20px; padding-inline: 4px; }
-.blue-reference { margin-bottom: 15px; border: 1px solid #cde6fb; border-radius: 8px; background: #f2f9ff; padding: 10px 13px; color: var(--blue); }
-.blue-reference summary { cursor: pointer; font-weight: 690; }
-.blue-reference .match-result { margin: 11px 0 0; }
 .quiz-slide { padding: 13px 14px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 9px; }
 .number-label { display: block; font-size: .94rem; font-weight: 720; color: #4a3965; margin-bottom: 7px; }
 .number-answer { max-width: 100%; width: 245px; min-height: 44px; padding: 7px 11px; font: inherit; color: var(--ink); border: 1px solid #ded4f0; border-radius: 8px; background: #fcfaff; }
@@ -207,16 +142,6 @@
 .summary-list .retry { color: #895026; }
 .summary-actions { justify-content: center; margin-top: 18px; }
 
-@media (max-width: 1080px) {
-  .practice-overview { grid-template-columns: minmax(0, 1fr) minmax(210px, .42fr); gap: 13px; }
-  .activity-card { padding-inline: 12px; }
-  .route-card { gap: 10px; }
-}
-@media (max-width: 925px) {
-  .practice-overview { grid-template-columns: minmax(0, 1fr); }
-  .activity-card { margin-top: 4px; max-width: none; }
-  .activity-bars { max-width: 430px; }
-}
 @media (max-width: 690px) {
   .profile-tools { gap: 5px; }
   .profile-tools .search { width: clamp(75px, 33vw, 195px); }
@@ -225,11 +150,6 @@
   .training-hero canvas { right: -16%; width: 68%; opacity: .35; }
   .training-hero .hero-content { padding-block: 24px; }
   .training-hero .hero-actions { margin-top: 15px; }
-  .practice-overview { margin-top: 22px; }
-  .route-card { padding: 11px 10px; gap: 9px; }
-  .route-icon { width: 36px; height: 36px; border-radius: 9px; font-size: 1.28rem; }
-  .route-label { font-size: .76rem; padding: 4px 5px; }
-  .route-copy > span { font-size: .84rem; }
   .match-board { grid-template-columns: 1fr; }
   .match-left { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .match-result > div { grid-template-columns: 1fr; gap: 2px; }

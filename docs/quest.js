@@ -42,7 +42,6 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
   }
 
   const done = () => levels.filter(level => state(level) === 'pass').length;
-  const levelTitle = level => `课件第 ${level.page} 页 · ${level.title}`;
   const pill = label => `<span class="quest-badge ${label}">${names[label]}</span>`;
 
   function map() {
@@ -54,8 +53,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
       <header class="quest-cover"><div><h1 id="quest-title" tabindex="-1">计算闯关</h1><p>找基数、算过程、说理由。原题结果和理由都过关后，再隔天做一次。</p></div>
       <div class="quest-cover-actions">${candidate ? `<button type="button" class="hero-primary" data-quest="open" data-page="${candidate.page}">${draft ? '接着上次做' : state(candidate) === 'review' ? '开始隔日复做' : done() ? '继续闯关' : '开始闯关'}</button>` : ''}
       <button type="button" class="hero-secondary" data-quest="guide" data-page="2">从基础题跟老师做</button>
-      <strong>${done()} / ${levels.length} 类已掌握</strong></div>
-      <div class="quest-nodes" role="group" aria-label="十关进度">${levels.map(level => `<button type="button" class="quest-node ${state(level)}" data-quest="open" data-page="${level.page}" aria-label="${escape(levelTitle(level))}，${names[state(level)]}"><span>P${level.page}</span></button>`).join('')}</div></header>
+      <strong>${done()} / ${levels.length} 类已掌握</strong></div></header>
       <div class="quest-map-head"><h2>原题路线</h2><p><b>${reviewCount}</b> 类待隔日复做 <b>${repairCount}</b> 类待补练</p></div>
       <div class="quest-grid">${levels.map(level => `<button class="card quest-level" type="button" data-quest="open" data-page="${level.page}"><span class="quest-page">P${level.page}${level.page === 8 ? '–9' : ''}</span><span class="quest-level-copy"><strong>${escape(level.title)}</strong><span>${escape(level.skill)}</span></span>${pill(state(level))}</button>`).join('')}</div>
       ${warning()}
