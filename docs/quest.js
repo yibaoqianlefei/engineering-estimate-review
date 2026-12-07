@@ -221,6 +221,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
       </div>` : '';
     main.innerHTML = `<section class="card quest-result quest-screen">${continuous}
       ${pill(earned)}<h1 id="quest-title" tabindex="-1">${headline}</h1><p>${escape(level.title)} · ${line}</p>${notes}
+      ${mistakes.aid('calc:' + level.page)}
       ${examExample(level.page - 1)}
       <div class="round-actions">
         ${continuous ? '<button type="button" class="primary" data-quest="replay-next">核对完，下一题</button>' : `

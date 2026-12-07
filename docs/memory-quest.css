@@ -68,6 +68,16 @@
 .mistake-item details { margin-top: 12px; }
 .mistake-item summary { cursor: pointer; color: var(--violet-deep); padding-block: 5px; }
 .mistake-item textarea { display: block; width: 100%; resize: vertical; min-height: 54px; font: inherit; border: 1px solid var(--line); border-radius: 7px; padding: 8px; }
+.mistake-aid { margin-block: 10px; border: 1px solid #d9c9ed; border-radius: 9px; background: #f9f5fe; color: var(--text); }
+.mistake-aid > summary, .mistake-aid-reveal > summary { color: var(--violet-deep); font-weight: 700; cursor: pointer; line-height: 1.45; }
+.mistake-aid > summary { padding: 9px 11px; }
+.mistake-aid-body { display: grid; gap: 8px; padding: 0 11px 10px; line-height: 1.6; overflow-wrap: anywhere; }
+.mistake-aid-body p { margin: 0; color: var(--text); }
+.mistake-aid-cues { display: flex; flex-wrap: wrap; gap: 5px; padding: 0; margin: 0; list-style: none; }
+.mistake-aid-cues li { background: #eee3f9; color: var(--violet-deep); border-radius: 5px; padding: 2px 6px; font-size: .87rem; }
+.mistake-aid .mistake-aid-prompt { background: #fff; border-left: 2px solid #ba9ee7; padding: 6px 8px; }
+.mistake-aid-prompt strong, .mistake-aid-reveal li strong { display: block; }
+.mistake-aid-reveal ul { padding-left: 1.2em; margin: 4px 0; }
 .memory-game-work .memory-game-question { color: var(--blue); font-weight: 650; }
 .memory-game-pairs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
 .memory-game-pairs > div { display: grid; align-content: start; gap: 8px; }

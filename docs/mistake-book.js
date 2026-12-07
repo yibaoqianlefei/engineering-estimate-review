@@ -77,6 +77,11 @@ window.createStudyMistakes = ({ main, escape, openQuestion, returnToBook }) => {
     return `<button type="button" class="primary" data-view="exam" data-exam-review-section="${escape(section)}" data-exam-review-question="${escape(question)}">定位到模拟原题</button>`;
   }
 
+  function aid(id) {
+    const entry = records[id];
+    return entry ? window.renderMistakeAid(entry, escape) : '';
+  }
+
   function render() {
     const all = Object.values(records);
     const totals = {
@@ -108,6 +113,7 @@ window.createStudyMistakes = ({ main, escape, openQuestion, returnToBook }) => {
         <p>${kinds[entry.kind]} · ${escape(entry.category)} · ${entry.pending ? '待补练' : '已补过'} · 记录 ${entry.count} 次</p>
         <h2>${escape(entry.title)}</h2>
         <ul class="mistake-missing">${entry.missing.map(label => `<li>${escape(label)}</li>`).join('')}</ul>
+        ${aid(entry.id)}
         <div class="round-actions">${practiceButton(entry)}
           <button type="button" class="secondary" data-mistake-pin="${escape(entry.id)}" aria-pressed="${entry.pinned}">${entry.pinned ? '已标重点' : '标为重点'}</button>
           ${entry.pending ? `<button type="button" class="secondary quiet" data-mistake-done="${escape(entry.id)}">标记已补过</button>` : ''}</div>
@@ -149,5 +155,5 @@ window.createStudyMistakes = ({ main, escape, openQuestion, returnToBook }) => {
     save();
   });
 
-  return { record, count, render, current, header, advance, pause: () => { if (round) round.running = false; } };
+  return { record, count, render, current, header, aid, advance, pause: () => { if (round) round.running = false; } };
 };

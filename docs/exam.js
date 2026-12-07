@@ -125,13 +125,14 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
   }
 
   function feedback(item, section, draft, replaying = false) {
+    const aid = mistakes.aid(`exam:${section.id}:${item.id}`);
     if (section.id === 'short') return `<section class="exam-reference"><h3>原文参考</h3>${wordAnswer(item.section)}
       ${replaying ? '' : `<label class="self-score">本题自评（0–10 分） <input type="number" inputmode="numeric" min="0" max="10" step="1" data-exam-question="${item.id}" data-exam-field="self" value="${escape(draft.self ?? '')}"></label>
-      <button type="button" class="secondary" data-exam="note-short" data-exam-id="${item.id}">把这道简答加入错题夹</button>`}</section>`;
+      <button type="button" class="secondary" data-exam="note-short" data-exam-id="${item.id}">把这道简答加入错题夹</button>`}</section>${aid}`;
     const correct = itemCorrect(section, item.id, draft);
     const caption = section.id === 'calc' ? '题干核算与课件原解' : '原文参考';
     const reference = section.id === 'calc' ? `<div class="slide-body">${slideSolution(item.answerPage - 1)}</div>` : `<p class="raw">${escape(item.before)}<strong>${escape(item.answer)}</strong>${escape(item.after)}</p>`;
-    return `<section class="exam-reference ${correct ? 'correct-source' : ''}"><h3>${caption}<span>${correct ? '核对一致' : '待复核'}</span></h3>${reference}</section>`;
+    return `<section class="exam-reference ${correct ? 'correct-source' : ''}"><h3>${caption}<span>${correct ? '核对一致' : '待复核'}</span></h3>${reference}</section>${aid}`;
   }
 
   function answerSheet() {
@@ -222,6 +223,9 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
     if (action === 'note-short') {
       const id = control.dataset.examId;
       mistakes.record(mistakeItem(sections.find(section => section.id === 'short'), id), ['简答题自评后标记待复练']);
+      if (!control.closest('.exam-question')?.querySelector('.mistake-aid')) {
+        control.closest('.exam-reference')?.insertAdjacentHTML('afterend', mistakes.aid('exam:short:' + id));
+      }
       control.disabled = true;
       control.textContent = '已加入错题夹';
       return;

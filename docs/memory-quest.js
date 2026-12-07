@@ -204,11 +204,13 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
         ${source(item)}
         <fieldset class="memory-point-review"><legend>选出这次漏答或答错的要点</legend>
           ${points.map((point, index) => `<label><input type="checkbox" data-memory-missed="${index}"><span>${escape(point)}</span></label>`).join('')}</fieldset>
+        ${mistakes.aid(item.id)}
         <div class="round-actions">${button('self-pass', '核心意思答到了', '', 'primary')}${button('self-miss', '有漏项，收入错题夹')}</div>`;
     }
     if (phase === 'checked') {
       const result = step.correct ? '自评通过。' : step.missed ? '已收到错题夹。' : '已练过，下次合上提示再答一次。';
       return `<p id="memory-game-feedback" tabindex="-1">${result}</p>
+        ${step.missed ? mistakes.aid(item.id) : ''}
         <div class="round-actions">${button('next', '继续', '', 'primary')}
           ${step.missed ? '<button type="button" class="secondary" data-view="mistakes">打开错题夹</button>' : ''}</div>`;
     }
@@ -229,6 +231,7 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     if (phase === 'recall') return `${question}<p>用自己的话讲完，尽量说清题目里问的关系或依据。</p>
       <div class="round-actions">${button('confirm-blue', '讲完了，核对理解', '', 'primary')}</div>`;
     return `${question}<p id="memory-game-feedback" tabindex="-1">${escape(item.lesson.explain)}</p>${original}
+      ${mistakes.aid(item.id)}
       <div class="round-actions">${button('blue-right', '我讲清楚了', '', 'primary')}${button('blue-retry', '还有没讲清的')}</div>`;
   }
 
