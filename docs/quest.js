@@ -1,6 +1,6 @@
 'use strict';
 
-window.createCalculationQuest = ({ main, escape, slides, original, showGuide, examExample, sound }) => {
+window.createCalculationQuest = ({ main, escape, slides, original, showGuide, examExample, sound, mistakes }) => {
   const key = 'engineering-cost-calculation-quest-v1';
   const levels = window.CALC_QUESTS.map(level => ({ ...level, title: slides[level.page - 1].title }));
   const byPage = new Map(levels.map(level => [level.page, level]));
@@ -180,6 +180,10 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
       feedback: question.options[draft.reasons[index]].feedback,
     }));
     const pass = numbers.every(Boolean) && reasoning.every(item => item.correct);
+    mistakes.record({ id: 'calc:' + level.page, kind: 'calculation', title: level.title, category: '课件计算题' }, [
+      ...level.fields.filter((_, index) => !numbers[index]),
+      ...reasoning.filter(item => !item.correct).map(item => item.prompt),
+    ], pass);
     if (pass) sound('success');
     const record = book.levels[level.page] ??= { practiced: true, passed: [] };
     if (pass && !record.passed.includes(day())) record.passed = [...record.passed.slice(-1), day()];
@@ -213,6 +217,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
       <div class="round-actions">
         ${earned === 'review' ? `<button type="button" class="primary" data-quest="redo" data-page="${level.page}">开始隔日复做</button>` : ''}
         ${pass === false ? `<button type="button" class="primary" data-quest="redo" data-page="${level.page}">重做完整原题</button><button type="button" class="secondary" data-quest="relearn" data-page="${level.page}">补练中间步骤</button>` : ''}
+        ${pass === false ? '<button type="button" class="secondary" data-view="mistakes">打开错题夹</button>' : ''}
         ${next && pass !== false ? `<button type="button" class="primary" data-quest="open" data-page="${next.page}">继续${state(next) === 'review' ? '复做' : '闯关'}</button>` : ''}
         ${pass === false || earned === 'review' ? '' : `<button type="button" class="${next ? 'secondary' : 'primary'}" data-quest="redo" data-page="${level.page}">再做一遍</button>`}
         <button type="button" class="secondary" data-quest="guide" data-page="${level.page}">看老师讲解</button>
@@ -309,5 +314,6 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
     if (check && !check.disabled) { event.preventDefault(); check.click(); }
   });
 
-  return { render, summary: () => `${done()} / ${levels.length} 类已掌握` };
+  return { render, retry: page => { if (byPage.has(page)) open(page, book.drafts[page]?.mode === 'verify' ? undefined : 'verify'); },
+    summary: () => `${done()} / ${levels.length} 类已掌握` };
 };

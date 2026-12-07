@@ -1,13 +1,12 @@
 'use strict';
 
-window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, sectionName, renderBlue, sound, assessment, calculation }) => {
+window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, sectionName, renderBlue, sound, assessment, calculation, mistakes }) => {
   const key = 'engineering-cost-memory-quest-v1';
-  const differenceLabels = { missing: '漏写', wrong: '错写', extra: '多写' };
   const draftLimit = 2048;
   const day = window.getStudyDay;
   const saved = window.StudyProfiles.get(key);
   const book = { records: saved?.records ?? {}, matches: saved?.matches ?? {} };
-  const routes = { course: '章节闯关', match: '术语配对', memory: '逐字默写', blue: '蓝字小老师', review: '守关复测', blueExact: '蓝字逐字加练' };
+  const routes = { course: '章节闯关', match: '术语配对', memory: '要点作答', blue: '蓝字小老师', review: '守关复测' };
   const board = (id, source, title, pairs) => ({ id, section: sections.find(section => section.id === source), title, pairs, kind: 'match' });
   const matches = [
     board('early-pricing', 'c2s2', '前期阶段与计价文件', [
@@ -23,7 +22,6 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
   ];
   const memory = [];
   const blue = [];
-  const blueExact = [];
   for (const section of sections) {
     const groups = window.MEMORY_COACH[section.id]?.groups ?? [];
     const points = pointsFor(section);
@@ -33,17 +31,10 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     const lesson = window.BLUE_COACH[section.id];
     if (!lesson) continue;
     blue.push({ id: section.id + ':blue', kind: 'blue', section, title: sectionName(section), lesson });
-    const bluePoints = pointsFor(section, 'blue');
-    for (let offset = 0; offset < bluePoints.length; offset += 3) {
-      blueExact.push({ id: section.id + ':b' + offset, kind: 'blueExact', section,
-        title: sectionName(section) + (bluePoints.length > 3 ? ' · 第 ' + (offset / 3 + 1) + ' 组' : ''),
-        points: bluePoints.slice(offset, offset + 3) });
-    }
   }
 
   const course = sections.flatMap(section => [...memory, ...blue].filter(item => item.section === section));
-  const learning = [...course, ...blueExact];
-  const banks = { course, match: matches, memory, blue, blueExact };
+  const banks = { course, match: matches, memory, blue };
   const chapters = [...new Set(sections.map(section => section.chapter))];
   const quotas = [
     ['c8s5', '人、材、机'],
@@ -51,7 +42,7 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     ['c8s7', '全国、行业、地方、企业'],
   ];
   const passed = items => items.filter(item => book.records[item.id]?.streak > 0).length;
-  const due = () => learning.filter(item => book.records[item.id]?.due <= day());
+  const due = () => course.filter(item => book.records[item.id]?.due <= day());
   const matchCount = () => matches.filter(item => book.matches[item.id]).length;
   const bear = window.StudyProfiles.name === '马韶涵';
   let round = null;
@@ -78,6 +69,10 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
       book.records[item.id] = { streak, due: dateAfter(streak) };
     }
     save();
+  }
+
+  function mistakeFor(item) {
+    return { id: item.id, kind: 'memory', title: item.title, category: chapterName(item.section.chapter) };
   }
 
   function ordered(items) {
@@ -122,7 +117,7 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
           const black = memory.filter(item => item.section === section);
           const ideas = blue.filter(item => item.section === section);
           return `<div><strong>${escape(sectionName(section))}</strong><span>
-            ${black.length ? `<button type="button" class="secondary quiet" data-view="coach" data-coach-id="${section.id}" data-coach-continuous>跟背</button>${button('start', '逐字默写 ' + passed(black) + '/' + black.length, 'data-lane="memory" data-section="' + section.id + '"')}` : ''}
+            ${black.length ? `<button type="button" class="secondary quiet" data-view="coach" data-coach-id="${section.id}" data-coach-continuous>跟背</button>${button('start', '要点作答 ' + passed(black) + '/' + black.length, 'data-lane="memory" data-section="' + section.id + '"')}` : ''}
             ${ideas.length ? button('start', '蓝字复述 ' + passed(ideas) + '/' + ideas.length, 'data-lane="blue" data-section="' + section.id + '"') : ''}</span></div>`;
         }).join('')}</div>
       </div>
@@ -132,7 +127,7 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
   function map() {
     const { dateTime, label } = window.studyExamTime;
     const reviewCount = due().length;
-    const next = learning.map(item => book.records[item.id]?.due).filter(date => date > day()).sort()[0];
+    const next = course.map(item => book.records[item.id]?.due).filter(date => date > day()).sort()[0];
     const suggested = course.find(item => !book.records[item.id]?.streak);
     const resume = round && round.at < round.steps.length;
     const nextAction = reviewCount ? button('start', '复测 ' + reviewCount + ' 组', 'data-lane="review"', 'primary') : suggested
@@ -146,17 +141,17 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
             <strong data-exam-countdown></strong>
           </div>
           <div class="round-actions">${resume ? button('resume', '继续上轮', '', 'primary') : nextAction}
-            ${resume && reviewCount ? button('start', '复测 ' + reviewCount + ' 组', 'data-lane="review"') : ''}</div>
+            ${resume && reviewCount ? button('start', '复测 ' + reviewCount + ' 组', 'data-lane="review"') : ''}
+            <button type="button" class="secondary" data-view="mistakes">错题夹${mistakes.count() ? ' · ' + mistakes.count() + ' 待补练' : ''}</button></div>
         </div>
         <img class="memory-game-pet" src="assets/buddy-${bear ? 'bear' : 'rabbit'}.png" alt="" width="156" height="156">
       </header>
       <section class="card memory-game-plan" aria-labelledby="memory-map-course"><h2 id="memory-map-course">知识关 · ${chapters.length} 章</h2>
-        <p>逐字默写 ${passed(memory)}/${memory.length} 组 · 蓝字讲懂 ${passed(blue)}/${blue.length} 节
+        <p>要点作答 ${passed(memory)}/${memory.length} 组 · 蓝字讲懂 ${passed(blue)}/${blue.length} 节
         ${reviewCount ? ' · ' + reviewCount + ' 组待复测' : next ? ' · 下次复测 ' + next.slice(5) : ''}</p>
         <progress value="${passed(course)}" max="${course.length}" aria-label="知识关进度"></progress>
         ${chapters.map(chapter => chapterCard(chapter, suggested)).join('')}
         <div class="round-actions">${button('start', '术语配对 ' + matchCount() + '/' + matches.length, 'data-lane="match"')}
-          ${button('start', '蓝字逐字加练', 'data-lane="blueExact"')}
           <button type="button" class="secondary" data-view="mastery">整节闭卷验收</button></div>
         <p>${escape(assessment())}</p>
       </section>
@@ -180,7 +175,7 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     showingMap = false;
     round = { lane, steps: (sectionId || (chapterId && !pending.length) ? items : items.slice(0, 5)).map(item => ({
       item, phase: item.kind !== 'match' && lane !== 'review' && !book.records[item.id] ? 'study' : 'recall',
-      used: 0, drafts: [], pairs: [], selection: {}, notice: '', rightOrder: item.pairs?.map((_, i) => i) ?? [],
+      used: 0, draft: '', pairs: [], selection: {}, notice: '', rightOrder: item.pairs?.map((_, i) => i) ?? [],
     })), at: 0 };
     for (const step of round.steps) {
       for (let i = step.rightOrder.length - 1; i > 0; i--) {
@@ -191,107 +186,38 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     }
   }
 
-  function comparable(text) {
-    const chars = [...text];
-    const start = chars.findIndex(char => !/\s/u.test(char));
-    const indices = [];
-    chars.forEach((char, index) => {
-      if (!/\s/u.test(char) && !(index === start && char === '·')) indices.push(index);
-    });
-    return { chars, indices, marks: [] };
+  function source(item) {
+    return `<div class="memory-game-source"><h3>原文</h3>${item.points.map(point => `<div class="memory-game-source-line">${point.html}</div>`).join('')}</div>`;
   }
 
-  function inspect(point, draft = '') {
-    const original = comparable(point.text);
-    const answer = comparable(draft);
-    const wanted = original.indices.map(index => original.chars[index]);
-    const typed = answer.indices.map(index => answer.chars[index]);
-    const n = wanted.length;
-    const m = typed.length;
-    const counts = { missing: 0, wrong: 0, extra: 0 };
-    if (n === m && wanted.every((char, index) => char === typed[index])) return { counts, correct: true };
-
-    // Align original and answer by the fewest edits so a missing character
-    // does not shift every later character into the wrong position.
-    const cost = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
-    for (let i = n; i >= 0; i--) cost[i][m] = n - i;
-    for (let j = m; j >= 0; j--) cost[n][j] = m - j;
-    for (let i = n - 1; i >= 0; i--) {
-      for (let j = m - 1; j >= 0; j--) {
-        cost[i][j] = wanted[i] === typed[j] ? cost[i + 1][j + 1]
-          : 1 + Math.min(cost[i + 1][j + 1], cost[i + 1][j], cost[i][j + 1]);
-      }
-    }
-    let i = 0;
-    let j = 0;
-    while (i < n || j < m) {
-      if (i < n && j < m && wanted[i] === typed[j]) { i++; j++; }
-      else if (i < n && j < m && cost[i][j] === 1 + cost[i + 1][j + 1]) {
-        original.marks[original.indices[i++]] = 'wrong';
-        answer.marks[answer.indices[j++]] = 'wrong';
-        counts.wrong++;
-      } else if (i < n && cost[i][j] === 1 + cost[i + 1][j]) {
-        original.marks[original.indices[i++]] = 'missing';
-        counts.missing++;
-      } else {
-        answer.marks[answer.indices[j++]] = 'extra';
-        counts.extra++;
-      }
-    }
-    return { original, answer, counts, blank: !m, correct: false };
-  }
-
-  function markedText({ chars, marks }) {
-    const pieces = [];
-    let start = 0;
-    for (let end = 1; end <= chars.length; end++) {
-      if (end < chars.length && marks[start] === marks[end]) continue;
-      const value = escape(chars.slice(start, end).join(''));
-      const kind = marks[start];
-      pieces.push(kind ? `<mark class="memory-diff-${kind}" title="${differenceLabels[kind]}">${value}</mark>` : value);
-      start = end;
-    }
-    return pieces.join('');
-  }
-
-  function source(step) {
-    const { item } = step;
-    const hasDifferences = step.feedback?.some(result => !result.correct);
-    const legend = hasDifferences ? `<ul class="memory-diff-legend" aria-label="差异标记">${Object.entries(differenceLabels)
-      .map(([kind, label]) => `<li><mark class="memory-diff-${kind}">${label}</mark></li>`).join('')}</ul>` : '';
-    return `<div class="memory-game-source"><h3>${hasDifferences ? '逐字对照' : '原文'}</h3>${legend}${item.points.map((point, index) => {
-      const result = step.feedback?.[index];
-      if (!result || result.correct) return `<div class="memory-game-source-line">
-        ${result ? `<span class="memory-game-mark right">第 ${index + 1} 条 · 字句一致</span>` : ''}<div>${point.html}</div></div>`;
-      const summary = Object.entries(result.counts).filter(([, count]) => count)
-        .map(([kind, count]) => `${differenceLabels[kind]} ${count}`).join(' · ');
-      return `<div class="memory-game-source-line memory-diff-line">
-        <span class="memory-game-mark">第 ${index + 1} 条 · ${result.blank ? '未填写 · ' : ''}${summary}</span>
-        <div class="memory-diff-row"><b>原文</b><span>${markedText(result.original)}</span></div>
-        <div class="memory-diff-row"><b>你写的</b><span>${result.blank ? '未填写' : markedText(result.answer)}</span></div>
-      </div>`;
-    }).join('')}</div>`;
-  }
-
-  function exact(step) {
+  function written(step) {
     const { item, phase, used } = step;
     const group = item.group;
     if (phase === 'study') {
-      return `${group ? `<p>${escape(group.method)}</p>${window.renderDefinitionHints(item.section.id, item.index, escape, true)}` : '<p>先读这几条，读完就盖住。</p>'}
-        ${source(step)}<div class="round-actions">${button('cover', '盖住原文，开始默写', '', 'primary')}</div>`;
+      return `<p>${escape(group.method)}</p>${window.renderDefinitionHints(item.section.id, item.index, escape, true)}
+        ${source(item)}<div class="round-actions">${button('cover', '盖住原文，开始作答', '', 'primary')}</div>`;
+    }
+    if (phase === 'compare-content') {
+      const points = window.MEMORY_CHECKPOINTS[item.id];
+      return `<p id="memory-game-feedback" tabindex="-1">对照原文自行判断。意思对即可，编号、顺序和措辞可以不同，题目本身要求顺序时请一起核对。</p>
+        ${step.draft ? `<p class="memory-your-answer"><strong>你的答案</strong><br>${escape(step.draft)}</p>` : ''}
+        ${source(item)}
+        <fieldset class="memory-point-review"><legend>选出这次漏答或答错的要点</legend>
+          ${points.map((point, index) => `<label><input type="checkbox" data-memory-missed="${index}"><span>${escape(point)}</span></label>`).join('')}</fieldset>
+        <div class="round-actions">${button('self-pass', '核心意思答到了', '', 'primary')}${button('self-miss', '有漏项，收入错题夹')}</div>`;
     }
     if (phase === 'checked') {
-      return `<p id="memory-game-feedback" tabindex="-1">${step.correct ? '逐字通过。' : used ? '这次用了提示，本组留待重练。' : '对照漏写或不同的字，下次盖住再写。'}</p>
-        ${source(step)}<div class="round-actions">${button('next', '继续', '', 'primary')}</div>`;
+      const result = step.correct ? '自评通过。' : step.missed ? '已收到错题夹。' : '已练过，下次合上提示再答一次。';
+      return `<p id="memory-game-feedback" tabindex="-1">${result}</p>
+        <div class="round-actions">${button('next', '继续', '', 'primary')}
+          ${step.missed ? '<button type="button" class="secondary" data-view="mistakes">打开错题夹</button>' : ''}</div>`;
     }
     return `<form class="memory-game-form">
-      <p>按原文字句默写。空格、换行和行首圆点忽略，其余字词和标点要一致。</p>
-      ${group ? `<div class="round-actions">${button('hint', '揭一个提示', used >= group.cues.length ? 'disabled' : '')}</div>
-        <p id="memory-game-cues" role="status">${escape(group.cues.slice(0, used).join(' · '))}</p>` : ''}
-      ${item.points.map((_, index) => `<label>第 ${index + 1} 条<textarea data-memory-draft="${index}" rows="2" maxlength="${draftLimit}" spellcheck="false" autocomplete="off">${escape(step.drafts[index] ?? '')}</textarea></label>`).join('')}
-      <div class="round-actions"><button class="primary" type="submit">检查逐字默写</button>
-        ${button('show-exact', '卡住了，核对原文')}${item.kind === 'blueExact' ? '' : button('show-exact', '已口述，核对原文')}</div>
-      <p id="memory-game-form-note" role="status"></p>
+      <p>用自己的话写要点，也可以先口述。答完展开原文自行核对。</p>
+      <div class="round-actions">${button('hint', '揭一个提示', used >= group.cues.length ? 'disabled' : '')}</div>
+      <p id="memory-game-cues" role="status">${escape(group.cues.slice(0, used).join(' · '))}</p>
+      <label>你的答案<textarea data-memory-draft rows="4" maxlength="${draftLimit}" spellcheck="false" autocomplete="off"></textarea></label>
+      <div class="round-actions"><button class="primary" type="submit">对照原文，自行核对</button></div>
     </form>`;
   }
 
@@ -340,9 +266,11 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     main.innerHTML = `<div class="memory-game"><div class="round-nav">${button('map', '回闯关地图', '', 'secondary quiet')}</div>
       <div class="memory-game-progress" aria-label="本轮已做 ${round.at} / ${round.steps.length} 组">${progress}</div>
       <article class="card memory-game-work">${step ? `<p class="memory-game-kicker">${routes[round.lane]} · ${round.at + 1}/${round.steps.length} · ${escape(chapterName(step.item.section.chapter))}</p>
-        <h1 id="memory-game-title" tabindex="-1">${escape(step.item.title)}</h1>${step.item.kind === 'match' ? matching(step) : step.item.kind === 'blue' ? oral(step) : exact(step)}
+        <h1 id="memory-game-title" tabindex="-1">${escape(step.item.title)}</h1>${step.item.kind === 'match' ? matching(step) : step.item.kind === 'blue' ? oral(step) : written(step)}
         ${step.phase === 'checked' && step.correct && book.records[step.item.id] ? `<p class="memory-game-kicker">下次复测 ${book.records[step.item.id].due.slice(5)}（北京时间）</p>` : ''}
       ` : result()}</article>${unavailable ? '<p role="status">闯关进度暂未保存。</p>' : ''}</div>`;
+    const draft = main.querySelector('[data-memory-draft]');
+    if (draft) draft.value = step.draft;
   }
 
   function show(focus = '#memory-game-title', atTop = true) {
@@ -363,18 +291,15 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
 
   main.addEventListener('input', event => {
     const input = event.target;
-    if (input.matches('[data-memory-draft]')) round.steps[round.at].drafts[Number(input.dataset.memoryDraft)] = input.value;
+    if (input.matches('[data-memory-draft]')) round.steps[round.at].draft = input.value;
   });
   main.addEventListener('submit', event => {
     if (!event.target.matches('.memory-game-form')) return;
     event.preventDefault();
     const step = round.steps[round.at];
-    if (!step.drafts.some(text => text.trim())) {
-      main.querySelector('#memory-game-form-note').textContent = '先默写至少一条，或者点核对原文。';
-      return;
-    }
-    step.feedback = step.item.points.map((point, index) => inspect(point, step.drafts[index]));
-    finish(step, !step.used && step.feedback.every(result => result.correct));
+    step.phase = 'compare-content';
+    show('#memory-game-feedback', false);
+    main.querySelector('#memory-game-feedback')?.scrollIntoView({ block: 'nearest' });
   });
   main.addEventListener('click', event => {
     const control = event.target.closest('[data-memory-quest]');
@@ -388,10 +313,21 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     const step = round.steps[round.at];
     if (action === 'cover') { step.phase = 'recall'; show(step.item.kind === 'blue' ? undefined : 'textarea'); }
     if (action === 'hint') { step.used++; show(step.used === step.item.group.cues.length ? 'textarea' : '[data-memory-quest="hint"]', false); }
-    if (action === 'show-exact') { finish(step, false); }
+    if (action === 'self-pass') {
+      if (!step.used) mistakes.record(mistakeFor(step.item), [], true);
+      finish(step, !step.used);
+    }
+    if (action === 'self-miss') {
+      const points = window.MEMORY_CHECKPOINTS[step.item.id];
+      const selected = [...main.querySelectorAll('[data-memory-missed]:checked')].map(input => points[Number(input.dataset.memoryMissed)]);
+      mistakes.record(mistakeFor(step.item), selected.length ? selected : ['复述一遍完整要点']);
+      step.missed = true;
+      finish(step, false);
+    }
     if (action === 'confirm-blue') { step.phase = 'compare'; show('#memory-game-feedback', false); }
     if (action === 'blue-right' || action === 'blue-retry') {
       step.correct = action === 'blue-right'; mark(step.item, step.correct);
+      mistakes.record(mistakeFor(step.item), ['复述时再讲清关系或依据'], step.correct);
       if (step.correct) sound('success');
       round.at++; show();
     }
@@ -415,6 +351,7 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     render,
     showMap: () => { showingMap = true; },
     openSection: (sectionId, lane = 'memory') => begin(lane, { sectionId }),
+    retryItem: id => { const item = course.find(entry => entry.id === id); if (item) begin('review', { retry: [item] }); },
     rememberSection: id => { openChapter = sections.find(section => section.id === id)?.chapter.id ?? openChapter; },
   };
 };

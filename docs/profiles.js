@@ -3,7 +3,7 @@
 
   const names = ['马韶涵', '刘俊飞'];
   const requiredKeys = ['engineering-cost-notebook-v1', 'engineering-cost-practice-v1', 'engineering-cost-exam-v1', 'engineering-cost-mastery-v1', 'engineering-cost-calculation-quest-v1', 'engineering-cost-memory-coach-v1'];
-  const keys = [...requiredKeys, 'engineering-cost-tutor-v1', 'engineering-cost-memory-quest-v1'];
+  const keys = [...requiredKeys, 'engineering-cost-tutor-v1', 'engineering-cost-memory-quest-v1', 'engineering-cost-mistakes-v1'];
   const hosting = document.querySelector('meta[name="cost-study-hosting"]')?.content;
   const privateSite = hosting === 'private';
   const hosted = hosting === 'static' || privateSite;
@@ -139,6 +139,13 @@
         Object.entries(value.records).every(([id, mark]) => /^c[1-8]s\d+:(?:[gb]\d+|blue)$/.test(id) && object(mark) &&
           Number.isInteger(mark.streak) && mark.streak >= 0 && mark.streak <= 3 && /^\d{4}-\d{2}-\d{2}$/.test(mark.due)) &&
         Object.entries(value.matches).every(([id, mark]) => /^[a-z-]{1,40}$/.test(id) && mark === true),
+      value => object(value.records) && Object.entries(value.records).every(([id, entry]) =>
+        /^(?:c[1-8]s\d+:(?:g\d+|blue)|calc:(?:[1-8]|10|11)|exam:(?:calc|fill|choice|short):[a-z-]+)$/.test(id) &&
+        object(entry) && entry.id === id && ['memory', 'calculation', 'exam'].includes(entry.kind) &&
+        ['title', 'category', 'note'].every(field => typeof entry[field] === 'string' && entry[field].length <= 350) &&
+        Array.isArray(entry.missing) && entry.missing.length <= 30 && entry.missing.every(label => typeof label === 'string' && label.length <= 350) &&
+        typeof entry.pending === 'boolean' && typeof entry.pinned === 'boolean' && Number.isInteger(entry.count) && entry.count > 0 &&
+        Number.isFinite(Date.parse(entry.last))),
     ];
     let candidate;
     let fileRead = 0;

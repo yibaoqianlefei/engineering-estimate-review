@@ -20,7 +20,7 @@ window.refreshStudyCountdown = () => {
 
 setInterval(window.refreshStudyCountdown, 15000);
 
-window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnswer }) => {
+window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnswer, mistakes }) => {
   const key = 'engineering-cost-exam-v1';
   const bank = new Map(window.PRACTICE_BANK.map(item => [item.id, item]));
   const sections = [
@@ -62,6 +62,10 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
     if (section.id === 'calc') return item.checks.every((check, index) => number(draft[`number${index}`]) === number(check.answer));
     if (section.id === 'fill') return normalize(draft.text) === normalize(item.answer);
     return item.options[Number(draft.choice)] === item.answer;
+  }
+
+  function mistakeItem(section, id) {
+    return { id: `exam:${section.id}:${id}`, kind: 'exam', title: (bank.get(id) ?? short[id]).title, category: `模拟卷 · ${section.title}` };
   }
 
   function score() {
@@ -115,7 +119,8 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
 
   function feedback(item, section, draft) {
     if (section.id === 'short') return `<section class="exam-reference"><h3>原文参考</h3>${wordAnswer(item.section)}
-      <label class="self-score">本题自评（0–10 分） <input type="number" inputmode="numeric" min="0" max="10" step="1" data-exam-question="${item.id}" data-exam-field="self" value="${escape(draft.self ?? '')}"></label></section>`;
+      <label class="self-score">本题自评（0–10 分） <input type="number" inputmode="numeric" min="0" max="10" step="1" data-exam-question="${item.id}" data-exam-field="self" value="${escape(draft.self ?? '')}"></label>
+      <button type="button" class="secondary" data-exam="note-short" data-exam-id="${item.id}">把这道简答加入错题夹</button></section>`;
     const correct = itemCorrect(section, item.id);
     const caption = section.id === 'calc' ? '题干核算与课件原解' : '原文参考';
     const reference = section.id === 'calc' ? `<div class="slide-body">${slideSolution(item.answerPage - 1)}</div>` : `<p class="raw">${escape(item.before)}<strong>${escape(item.answer)}</strong>${escape(item.after)}</p>`;
@@ -132,11 +137,11 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
       <section class="exam-paper" aria-label="${section.title}">${section.ids.map((id, i) => {
         const item = bank.get(id) ?? short[id];
         const draft = attempt.answers[id] ?? {};
-        return `<article class="card exam-question"><h2>第 ${i + 1} 题<span>${section.points / section.ids.length} 分${section.id === 'calc' ? ` · 课件第 ${item.page} 页` : ''}</span></h2>
+        return `<article class="card exam-question" id="exam-question-${id}" tabindex="-1"><h2>第 ${i + 1} 题<span>${section.points / section.ids.length} 分${section.id === 'calc' ? ` · 课件第 ${item.page} 页` : ''}</span></h2>
           ${examPrompt(item, section, i, completed, draft)}${completed ? feedback(item, section, draft) : ''}</article>`;
       }).join('')}</section>
       <div class="card exam-actions"><span id="exam-count">${count} / ${totalItems} 题已作答</span>
-        ${completed ? '<button class="secondary" type="button" data-exam="again">重做本卷</button>' : `<button class="primary" type="button" data-exam="${confirmSubmit ? 'submit' : 'confirm'}">${confirmSubmit ? '确认交卷' : '交卷'}</button>${confirmSubmit ? '<button class="secondary" type="button" data-exam="cancel">继续作答</button>' : ''}`}
+        ${completed ? '<button class="secondary" type="button" data-exam="again">重做本卷</button><button class="secondary" type="button" data-view="mistakes">打开错题夹</button>' : `<button class="primary" type="button" data-exam="${confirmSubmit ? 'submit' : 'confirm'}">${confirmSubmit ? '确认交卷' : '交卷'}</button>${confirmSubmit ? '<button class="secondary" type="button" data-exam="cancel">继续作答</button>' : ''}`}
         ${confirmSubmit && !completed ? `<p role="status">${count < totalItems ? `还有 ${totalItems - count} 题未填写。` : '答卷已填写。'}交卷后可以核对原文。</p>` : ''}
       </div>`;
   }
@@ -173,6 +178,13 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
     const control = event.target.closest('button[data-exam]');
     if (!control) return;
     const action = control.dataset.exam;
+    if (action === 'note-short') {
+      const id = control.dataset.examId;
+      mistakes.record(mistakeItem(sections.find(section => section.id === 'short'), id), ['简答题自评后标记待复练']);
+      control.disabled = true;
+      control.textContent = '已加入错题夹';
+      return;
+    }
     if (action === 'start') start();
     if (action === 'section') {
       profile.attempt.section = control.dataset.section;
@@ -187,6 +199,14 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
       return;
     }
     if (action === 'submit' && !profile.attempt.submittedAt) {
+      for (const section of sections.filter(entry => entry.id !== 'short')) {
+        for (const id of section.ids) {
+          const missed = !answered(section, id) ? ['本题未作答'] : section.id === 'calc'
+            ? bank.get(id).checks.filter((check, index) => number(profile.attempt.answers[id]?.[`number${index}`]) !== number(check.answer)).map(check => check.label)
+            : ['对照参考答案检查'];
+          mistakes.record(mistakeItem(section, id), missed, itemCorrect(section, id));
+        }
+      }
       profile.attempt.submittedAt = new Date().toISOString();
       confirmSubmit = false;
       save();
@@ -216,5 +236,11 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
     save();
   });
 
-  return { render };
+  return { render, reviewSection: section => {
+    if (profile.attempt && sections.some(entry => entry.id === section)) {
+      profile.attempt.section = section;
+      confirmSubmit = false;
+      save();
+    }
+  } };
 };

@@ -32,7 +32,7 @@ const tips = {
 };
 
 const tabNames = { all: '全部原文', memory: '背诵内容', blue: '理解内容' };
-const viewNames = { memoryQuest: '闯关地图', quest: '计算闯关', mastery: '闭卷验收', coach: '带背与理解', exam: '考前模拟卷', read: '资料原文', math: '计算原题与讲解', search: '搜索原文' };
+const viewNames = { memoryQuest: '闯关地图', quest: '计算闯关', mastery: '闭卷验收', coach: '带背与理解', exam: '考前模拟卷', mistakes: '错题夹', read: '资料原文', math: '计算原题与讲解', search: '搜索原文' };
 const primaryView = { mastery: 'memoryQuest', coach: 'memoryQuest', math: 'quest', search: 'read' };
 const partText = parts => parts.map(([text]) => text).join('');
 const isVisible = ([text, blue], mode) => text.trim() && (mode === 'all' || blue === (mode === 'blue'));
@@ -139,7 +139,7 @@ function indexCard(sections) {
 
 function legendCard() {
   return `<section class="card side-card legend" aria-label="原文颜色说明">
-    <div><i aria-hidden="true"></i><div><b>背诵</b><p>黑字在知识关逐字练习</p></div></div>
+    <div><i aria-hidden="true"></i><div><b>背诵</b><p>黑字在知识关练习要点、自行核对</p></div></div>
     <div><i aria-hidden="true"></i><div><b class="understand">理解</b><p>蓝色内容，理解即可</p></div></div>
   </section>`;
 }
@@ -287,7 +287,7 @@ function renderMath() {
 
 function render() {
   renderNav();
-  ({ memoryQuest: memoryQuest.render, quest: quest.render, mastery: mastery.render, coach: coach.render, exam: exam.render, read: renderRead, math: renderMath, search: renderSearch })[state.view]();
+  ({ memoryQuest: memoryQuest.render, quest: quest.render, mastery: mastery.render, coach: coach.render, exam: exam.render, mistakes: mistakes.render, read: renderRead, math: renderMath, search: renderSearch })[state.view]();
 }
 
 function closeMenu() {
@@ -361,14 +361,19 @@ document.addEventListener('click', event => {
       coach.open(control.dataset.coachId, control.dataset.coachLane, control.hasAttribute('data-coach-continuous'));
     }
     if (view === 'memoryQuest') {
-      if (control.dataset.memorySection) memoryQuest.openSection(control.dataset.memorySection, control.dataset.memoryLane);
+      if (control.dataset.memoryItem) memoryQuest.retryItem(control.dataset.memoryItem);
+      else if (control.dataset.memorySection) memoryQuest.openSection(control.dataset.memorySection, control.dataset.memoryLane);
       else memoryQuest.showMap();
     }
     if (view === 'math') {
       state.fromQuest = false;
       if (control.hasAttribute('data-open-tutor')) state.mathMode = 'guided';
     }
-    goTo(view); return;
+    if (view === 'exam' && control.dataset.examReviewSection) exam.reviewSection(control.dataset.examReviewSection);
+    goTo(view);
+    if (view === 'quest' && control.dataset.questRetry) quest.retry(Number(control.dataset.questRetry));
+    if (view === 'exam' && control.dataset.examReviewQuestion) jumpTo('exam-question-' + control.dataset.examReviewQuestion);
+    return;
   }
   if (chapter) {
     state.chapter = chapter;
@@ -472,10 +477,11 @@ document.addEventListener('keydown', event => {
 
 const playStudySound = window.createStudySound();
 const sound = effect => { if (!studyFocused()) playStudySound(effect); };
+const mistakes = window.createStudyMistakes({ main, escape: escapeHtml });
 
 const exam = window.createStudyExam({
   main, escape: escapeHtml, slideQuestion: index => formatSlideBlocks(slides[index].blocks),
-  slideSolution: auditedSolution,
+  slideSolution: auditedSolution, mistakes,
   wordAnswer: id => sectionBody(allSections.find(section => section.id === id), 'memory'),
 });
 
@@ -488,7 +494,7 @@ const tutor = window.createStudyTutor({
 });
 
 const quest = window.createCalculationQuest({
-  main, escape: escapeHtml, slides, original: index => formatSlideBlocks(slides[index].blocks), showGuide: openQuestGuide, examExample, sound,
+  main, escape: escapeHtml, slides, original: index => formatSlideBlocks(slides[index].blocks), showGuide: openQuestGuide, examExample, sound, mistakes,
 });
 
 const coach = window.createMemoryCoach({
@@ -500,7 +506,7 @@ const coach = window.createMemoryCoach({
 const memoryQuest = window.createMemoryQuest({
   main, escape: escapeHtml, sections: allSections, pointsFor: masteryPoints,
   chapterName, sectionName, renderBlue: section => sectionBody(section, 'blue'), sound,
-  assessment: () => mastery.summary(), calculation: () => quest.summary(),
+  assessment: () => mastery.summary(), calculation: () => quest.summary(), mistakes,
 });
 
 try { setStudyFocus(sessionStorage.getItem(focusKey) === 'on'); }

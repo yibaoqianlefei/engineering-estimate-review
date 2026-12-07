@@ -84,7 +84,7 @@ window.createMemoryCoach = ({ main, escape, sections, pointsFor, renderBlue, che
         <button class="secondary quiet" type="button" data-memory-coach="cover" data-index="${index}">${record.index === index ? '盖住这组再背' : '盖住本组'}</button>
       </section>`).join('')}</div>
       <div class="round-actions"><button class="primary" type="button" data-memory-coach="test">背完了，去自测</button>
-        <button class="secondary" type="button" data-view="memoryQuest" data-memory-section="${item}">逐字闯关练这节</button>
+        <button class="secondary" type="button" data-view="memoryQuest" data-memory-section="${item}">练本节要点</button>
         ${next ? `<button class="secondary" type="button" data-memory-coach="open" data-lane="memory" data-id="${next}">继续跟背下一节</button>` : ''}</div>
     </article>${warning()}</div>`;
   }
