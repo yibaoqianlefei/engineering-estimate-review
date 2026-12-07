@@ -1,6 +1,7 @@
 'use strict';
 
-const studyExamDate = new Date('2026-12-09T14:00:00+08:00');
+window.studyExamTime = { dateTime: '2026-12-09T14:00:00+08:00', label: '12 月 9 日 14:00（北京时间）' };
+const studyExamDate = new Date(window.studyExamTime.dateTime);
 const studyCalendar = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' });
 
 window.getStudyDay = (date = new Date()) => {
@@ -83,7 +84,8 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
   }
 
   function examTitle() {
-    return `<header class="page-title exam-title"><div><h1 id="exam-title" tabindex="-1">考前模拟卷</h1><p>12 月 9 日 14:00 考试（北京时间）</p></div><span class="tag" data-exam-countdown></span></header>`;
+    const { dateTime, label } = window.studyExamTime;
+    return `<header class="page-title exam-title"><div><h1 id="exam-title" tabindex="-1">考前模拟卷</h1><p>考试时间 <time datetime="${dateTime}">${label}</time></p></div><span class="tag" data-exam-countdown></span></header>`;
   }
 
   function intro() {

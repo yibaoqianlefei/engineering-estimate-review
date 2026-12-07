@@ -4,6 +4,9 @@
 .memory-game h2 { font-size: 1.13rem; }
 .memory-game p { line-height: 1.65; overflow-wrap: anywhere; }
 .memory-game-hero p { margin-top: 10px; max-width: 43ch; color: var(--muted); }
+.memory-game-exam { display: grid; gap: 4px; margin-top: 12px; font-size: .92rem; line-height: 1.6; color: var(--violet-deep); }
+.memory-game-exam time { white-space: nowrap; font-weight: 720; }
+.memory-game-exam strong { justify-self: start; padding: 2px 8px; border-radius: 6px; font-size: .84rem; color: #783911; background: #ffe8ca; }
 .memory-game-pet { width: 100%; height: auto; align-self: end; filter: drop-shadow(0 9px 10px #6e4d6036); }
 .memory-game-plan p { color: var(--muted); margin-top: 4px; }
 .memory-game-kicker { font-size: .87rem; color: var(--green); font-weight: 650; }
@@ -47,6 +50,14 @@
 .memory-game-source-line p { color: var(--muted); font-size: .88rem; }
 .memory-game-mark { display: block; color: #863b19; font-size: .84rem; font-weight: 650; }
 .memory-game-mark.right { color: var(--green); }
+.memory-diff-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0; padding: 0; list-style: none; font-size: .84rem; }
+.memory-game-source mark { padding: 0 2px; border-radius: 3px; font-weight: 750; box-decoration-break: clone; }
+.memory-diff-missing { color: #60390a; background: #ffe0a3; text-decoration: underline dotted; text-underline-offset: .18em; }
+.memory-diff-wrong { color: #750a26; background: #ffced6; text-decoration: underline solid; text-underline-offset: .18em; }
+.memory-diff-extra { color: #623509; background: #ffe5cb; text-decoration: line-through; }
+.memory-diff-row { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); gap: 6px; align-items: baseline; padding-top: 4px; }
+.memory-diff-row b { font-size: .85rem; color: var(--muted); }
+.memory-diff-row span { white-space: pre-wrap; }
 .memory-game-work .memory-game-question { color: var(--blue); font-weight: 650; }
 .memory-game-pairs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
 .memory-game-pairs > div { display: grid; align-content: start; gap: 8px; }

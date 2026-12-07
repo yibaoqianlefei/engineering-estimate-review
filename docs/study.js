@@ -32,7 +32,7 @@ const tips = {
 };
 
 const tabNames = { all: '全部原文', memory: '背诵内容', blue: '理解内容' };
-const viewNames = { practice: '双人挑战', memoryQuest: '闯关地图', quest: '计算闯关', mastery: '闭卷验收', coach: '带背与理解', exam: '考前模拟卷', read: '资料原文', math: '计算原题与讲解', search: '搜索原文' };
+const viewNames = { memoryQuest: '闯关地图', quest: '计算闯关', mastery: '闭卷验收', coach: '带背与理解', exam: '考前模拟卷', read: '资料原文', math: '计算原题与讲解', search: '搜索原文' };
 const primaryView = { mastery: 'memoryQuest', coach: 'memoryQuest', math: 'quest', search: 'read' };
 const partText = parts => parts.map(([text]) => text).join('');
 const isVisible = ([text, blue], mode) => text.trim() && (mode === 'all' || blue === (mode === 'blue'));
@@ -285,70 +285,9 @@ function renderMath() {
     </div>`;
 }
 
-function drawBlueprint(canvas, marks = []) {
-  const g = canvas.getContext('2d');
-  g.scale(2, 2);
-  g.lineWidth = 1;
-  const line = (points, color, fill) => {
-    g.beginPath();
-    points.forEach(([x, y], index) => index ? g.lineTo(x, y) : g.moveTo(x, y));
-    if (fill) { g.closePath(); g.fillStyle = fill; g.fill(); }
-    g.strokeStyle = color;
-    g.stroke();
-  };
-  const grad = g.createLinearGradient(0, 0, 540, 0);
-  grad.addColorStop(0, '#d9c6ff00');
-  grad.addColorStop(.5, '#d9c6ff40');
-  grad.addColorStop(1, '#d9c6ff16');
-  for (let x = 32; x < 550; x += 20) line([[x, 0], [x, 270]], grad);
-  for (let y = 10; y < 280; y += 20) line([[0, y], [540, y]], grad);
-  const iso = (x, y, z = 0) => [278 + (x - y) * 2.04, 187 + (x + y) * .90 - z];
-  const face = (points, fill, ink = '#dac5ff') => line(points.map(coords => iso(...coords)), ink, fill);
-  const base = [[-62, -43], [73, -43], [73, 51], [-62, 51]];
-  face(base, '#9b70ed23', '#d0b0ff85');
-  face([[-61, 51], [73, 51], [73, 51, -8], [-61, 51, -8]], '#a394f141', '#d9c2ff85');
-  face([[73, -43], [73, 51], [73, 51, -8], [73, -43, -8]], '#3a168c6a', '#d9c2ff85');
-  function tower(x, y, w, depth, h, main, shaded, top) {
-    face([[x, y + depth], [x + w, y + depth], [x + w, y + depth, h], [x, y + depth, h]], main);
-    face([[x + w, y], [x + w, y + depth], [x + w, y + depth, h], [x + w, y, h]], shaded);
-    face([[x, y, h], [x + w, y, h], [x + w, y + depth, h], [x, y + depth, h]], top);
-    for (let floor = 11; floor < h - 4; floor += 12) {
-      face([[x, y + depth, floor], [x + w, y + depth, floor], [x + w, y, floor]], null, '#e1caff8c');
-    }
-    for (let i = 6; i < w; i += 7) face([[x + i, y + depth], [x + i, y + depth, h]], null, '#e9d0ff60');
-    for (let i = 6; i < depth; i += 7) face([[x + w, y + i], [x + w, y + i, h]], null, '#e9d0ff5c');
-  }
-  const darkTowers = [
-    ['#e49adf', '#9e5ad7', '#f4bef7'], ['#a180f5', '#6946d0', '#c5aaff'],
-    ['#c197fb', '#865ce6', '#dac2ff'], ['#a981ff', '#6e4cd5', '#cfaaff'],
-    ['#7254d9dc', '#522cbbdd', '#a98af7'],
-  ];
-  const colors = index => marks[index]
-    ? marks[index].correct ? ['#76dcd3', '#409cad', '#d2fff1'] : ['#f3ad7f', '#c87473', '#ffe0b7']
-    : darkTowers[index];
-  g.lineJoin = 'round';
-  tower(22, -38, 29, 27, 67, ...colors(4));
-  tower(-34, -15, 36, 35, 52, ...colors(1));
-  tower(11, -10, 32, 31, 110, ...colors(2));
-  tower(43, 6, 21, 26, 33, ...colors(3));
-  tower(-34, 25, 23, 16, 21, ...colors(0));
-  g.setLineDash([4, 4]);
-  line([[130, 142], [130, 92], [197, 92]], '#dbbaff99');
-  line([[364, 106], [425, 73], [465, 73]], '#dbbaff99');
-  line([[367, 214], [409, 236], [475, 236]], '#dbbaff99');
-  g.setLineDash([]);
-  for (const [x, y] of [[129, 142], [465, 73], [475, 236], [197, 92]]) {
-    g.fillStyle = '#eec8ff'; g.fillRect(x - 2, y - 2, 4, 4);
-  }
-  for (const [x, y] of [[89, 53], [429, 150], [355, 34], [175, 219]]) {
-    line([[x - 5, y], [x + 5, y]], '#efd9ff9c');
-    line([[x, y - 5], [x, y + 5]], '#efd9ff9c');
-  }
-}
-
 function render() {
   renderNav();
-  ({ practice: practice.render, memoryQuest: memoryQuest.render, quest: quest.render, mastery: mastery.render, coach: coach.render, exam: exam.render, read: renderRead, math: renderMath, search: renderSearch })[state.view]();
+  ({ memoryQuest: memoryQuest.render, quest: quest.render, mastery: mastery.render, coach: coach.render, exam: exam.render, read: renderRead, math: renderMath, search: renderSearch })[state.view]();
 }
 
 function closeMenu() {
@@ -395,19 +334,6 @@ function openSection(id) {
   state.filter = 'all';
   goTo('read');
   jumpTo(id);
-}
-
-function openSlideAnswer(index) {
-  state.slide = index;
-  state.mathMode = 'original';
-  state.fromQuest = false;
-  goTo('math');
-  const answer = main.querySelector('.slide-stage details');
-  if (answer) {
-    answer.open = true;
-    answer.scrollIntoView({ block: 'start' });
-    answer.querySelector('summary').focus({ preventScroll: true });
-  }
 }
 
 function solveOriginal(index) {
@@ -542,12 +468,6 @@ document.addEventListener('keydown', event => {
   }
   if (event.key === 'Escape' && rail.classList.contains('open')) { closeMenu(); menu.focus(); }
   else if (event.key === 'Escape' && studyFocused()) { setStudyFocus(false); document.querySelector('#study-focus-toggle').focus({ preventScroll: true }); }
-});
-
-const practice = window.createStudyPractice({
-  main, escape: escapeHtml, drawBlueprint, readWord: openSection, readSlide: openSlideAnswer,
-  slideQuestion: index => formatSlideBlocks(slides[index].blocks),
-  slideSolution: auditedSolution,
 });
 
 const playStudySound = window.createStudySound();

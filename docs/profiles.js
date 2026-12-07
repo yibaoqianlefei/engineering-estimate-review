@@ -5,10 +5,11 @@
   const requiredKeys = ['engineering-cost-notebook-v1', 'engineering-cost-practice-v1', 'engineering-cost-exam-v1', 'engineering-cost-mastery-v1', 'engineering-cost-calculation-quest-v1', 'engineering-cost-memory-coach-v1'];
   const keys = [...requiredKeys, 'engineering-cost-tutor-v1', 'engineering-cost-memory-quest-v1'];
   const hosting = document.querySelector('meta[name="cost-study-hosting"]')?.content;
-  const cloudRanking = hosting === 'ranking';
-  const hosted = hosting === 'static' || cloudRanking;
+  const privateSite = hosting === 'private';
+  const hosted = hosting === 'static' || privateSite;
   const shared = !hosted && (location.protocol === 'http:' || location.protocol === 'https:');
-  const sessionKey = `cost-study-person-v1:${cloudRanking ? 'ranking' : shared ? 'shared' : hosted ? 'pages' : 'file'}`;
+  // Keep the existing session key for the private site so returning learners stay signed in.
+  const sessionKey = `cost-study-person-v1:${privateSite ? 'ranking' : shared ? 'shared' : hosted ? 'pages' : 'file'}`;
   const gate = document.querySelector('#profile-gate');
   const form = document.querySelector('#profile-form');
   const field = document.querySelector('#profile-name');
@@ -17,9 +18,6 @@
   let token = '';
   let snapshot = {};
   let queue = Promise.resolve();
-  let scoreUpload = null;
-  let lastScores = '';
-  let pendingScores = '';
   const pending = new Map();
   let settle;
   const ready = new Promise(resolve => { settle = resolve; });
@@ -55,11 +53,11 @@
 
   async function enter(name) {
     if (!names.includes(name)) { message.textContent = '请输入已登记的姓名。'; field.focus(); return; }
-    if (!shared && !cloudRanking) { showApp(name, {}); return; }
+    if (!shared && !privateSite) { showApp(name, {}); return; }
     form.querySelector('button').disabled = true;
     try {
-      if (cloudRanking) {
-        const result = await request('ranking-profile');
+      if (privateSite) {
+        const result = await request('learner');
         if (result.name === name) showApp(name, {});
         else { message.textContent = '请输入当前账号对应的姓名。'; field.focus(); }
         return;
@@ -68,7 +66,7 @@
       token = result.token;
       showApp(name, result.data);
     } catch {
-      message.textContent = cloudRanking ? '暂时无法核对站点账号，请重新登录后再试。' : '未连上本地学习站。请使用启动脚本重新打开。';
+      message.textContent = privateSite ? '暂时无法核对站点账号，请重新登录后再试。' : '未连上本地学习站。请使用启动脚本重新打开。';
     } finally { form.querySelector('button').disabled = false; }
   }
 
@@ -76,8 +74,8 @@
     try {
       const value = JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null');
       if (names.includes(value?.name)) {
-        if (cloudRanking) {
-          const result = await request('ranking-profile');
+        if (privateSite) {
+          const result = await request('learner');
           if (result.name === value.name) { showApp(value.name, {}); return; }
         }
         else if (!shared) { showApp(value.name, {}); return; }
@@ -115,36 +113,6 @@
       throw new Error('Progress write failed');
     });
     queue.catch(() => {});
-  }
-
-  function syncCompetition(days) {
-    if (!cloudRanking) return Promise.resolve();
-    const scores = Object.entries(days).flatMap(([date, record]) =>
-      Array.isArray(record?.correctIds) ? [...new Set(record.correctIds)].map(id => [date, id]) : []);
-    if (!scores.length) return Promise.resolve();
-    pendingScores = JSON.stringify({ scores });
-    if (pendingScores === lastScores && !scoreUpload) return Promise.resolve();
-    scoreUpload ??= (async () => {
-      while (pendingScores !== lastScores) {
-        const next = pendingScores;
-        await request('competition', { method: 'PUT', body: next, keepalive: next.length < 60000 });
-        lastScores = next;
-      }
-    })().finally(() => { scoreUpload = null; });
-    return scoreUpload;
-  }
-
-  async function leaderboard() {
-    if (cloudRanking) return request('competition');
-    if (shared) {
-      if (pending.size) flush();
-      await queue.catch(() => {});
-      return request('competition');
-    }
-    return names.map(name => {
-      const days = stored(name, keys[1])?.days ?? {};
-      return { name, days: Object.fromEntries(Object.entries(days).map(([date, day]) => [date, day.correctIds?.length ?? 0])) };
-    });
   }
 
   function setupBackup() {
@@ -297,7 +265,7 @@
     location.reload();
   });
 
-  window.StudyProfiles = { ready, get, set, leaderboard, syncCompetition, shared, hosted, cloudRanking, get name() { return current; } };
+  window.StudyProfiles = { ready, get, set, shared, hosted, get name() { return current; } };
   setupBackup();
   restore();
 })();

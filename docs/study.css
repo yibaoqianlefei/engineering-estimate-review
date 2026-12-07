@@ -91,7 +91,7 @@ h1, h2, h3, p { margin: 0; }
 .study-focus { background: #f4f7f5; }
 .study-focus .rail, .study-focus .sources, .study-focus .topbar .menu,
 .study-focus .topbar .search, .study-focus .topbar .sound-toggle, .study-focus #profile-switch,
-.study-focus .layout > .side-stack, .study-focus .training-hero canvas, .study-focus .practice-ranking,
+.study-focus .layout > .side-stack,
 .study-focus .coach-buddy, .study-focus .tutor-pet { display: none; }
 .study-focus .workspace { margin-left: 0; }
 .study-focus .topbar { background: #fcfffd; border-color: #dfe9e3; }
