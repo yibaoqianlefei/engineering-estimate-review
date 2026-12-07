@@ -138,7 +138,12 @@
       value => object(value.records) && object(value.matches) &&
         Object.entries(value.records).every(([id, mark]) => /^c[1-8]s\d+:(?:[gb]\d+|blue)$/.test(id) && object(mark) &&
           Number.isInteger(mark.streak) && mark.streak >= 0 && mark.streak <= 3 && /^\d{4}-\d{2}-\d{2}$/.test(mark.due)) &&
-        Object.entries(value.matches).every(([id, mark]) => /^[a-z-]{1,40}$/.test(id) && mark === true),
+        Object.entries(value.matches).every(([id, mark]) => /^[a-z-]{1,40}$/.test(id) && mark === true) &&
+        (value.journey == null || (object(value.journey) && Array.isArray(value.journey.ids) && value.journey.ids.length > 0 &&
+          value.journey.ids.length <= 100 && new Set(value.journey.ids).size === value.journey.ids.length &&
+          value.journey.ids.every(id => /^c[1-8]s\d+:(?:g\d+|blue)$/.test(id)) &&
+          Array.isArray(value.journey.results) && value.journey.results.length <= value.journey.ids.length &&
+          value.journey.results.every(result => typeof result === 'boolean'))),
       value => object(value.records) && Object.entries(value.records).every(([id, entry]) =>
         /^(?:c[1-8]s\d+:(?:g\d+|blue)|calc:(?:[1-8]|10|11)|exam:(?:calc|fill|choice|short):[a-z-]+)$/.test(id) &&
         object(entry) && entry.id === id && ['memory', 'calculation', 'exam'].includes(entry.kind) &&

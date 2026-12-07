@@ -155,5 +155,6 @@ window.createStudyMistakes = ({ main, escape, openQuestion, returnToBook }) => {
     save();
   });
 
-  return { record, count, render, current, header, aid, advance, pause: () => { if (round) round.running = false; } };
+  return { record, count, render, current, header, aid, advance, pending: id => !!records[id]?.pending,
+    pause: () => { if (round) round.running = false; } };
 };

@@ -77,5 +77,4 @@
     </details>`;
   };
 
-  window.isDefinitionSection = section => Object.hasOwn(bySection, section);
 })();

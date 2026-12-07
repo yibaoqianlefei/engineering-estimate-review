@@ -9,31 +9,9 @@ const rail = document.querySelector('#rail');
 const menu = document.querySelector('.menu');
 const dialog = document.querySelector('#slide-dialog');
 const focusKey = `cost-study-focus:${window.StudyProfiles.name}`;
-const tips = {
-  c1s1: '先记三项的关键词：建筑、安装、设备及工器具。再按原文补全名称。',
-  c1s2: '先写两类共有的“建设投资＋建设期利息”，再给生产性建设项目总投资补上“铺底流动资金”。',
-  c1s3: '先把固定资产投资、流动资产投资各写一列，再单独默写工程造价的五项构成。',
-  c2s1: '把原文按“设想、选择、评估、决策”和“设计、施工、竣工验收、投入生产”分两段接着背。',
-  c2s2: '先按箭头默写阶段，再遮住表格右列，逐个回想对应的计价文件。',
-  c4s2: '从“分项工程”起，按箭头逐级往上默写，最后核对有没有漏掉单位工程或单项工程。',
-  c4s3: '先对照“单项工程”和“单位工程”能否独立发挥效益，再按原文背分部和分项的划分依据。',
-  c4s4: '先把五个层次排好，再逐个补含义。最后回看“单位工程”和“分项工程”两行。',
-  c5s1: '两套划分分开默写。先写各自前面的项目，最后一起检查两套都有的“规费＋税金”。',
-  c5s2: '依次想“工资、奖金、津贴、加班、特殊情况”，再回原文补全五项名称。',
-  c5s3: '先背四个费用名称，再把原价、运杂、损耗、采购保管按原文顺序默写一遍。',
-  c5s4: '先记一个台班按 8h 计算，再按原文列机械台班单价的各项费用。',
-  c5s5: '先背三类规费，再展开社会保险费下的五项。',
-  c5s8: '看到“其他项目费”，先回想“暂列、计日、总包、暂估”，再补全四个原名。',
-  c6s4: '先写“内陆、目的地、装运港”，再分别对照原文括号里的价格名称。',
-  c6s5: '先默写 FOB 价、国际运费、运输保险费这三项，再接着背后面的费用。',
-  c7s1: '按“土地、项目建设、未来企业生产”三个对象回想完整名称。',
-  c8s2: '只遮住“表头结构”这一行，按“编号、项目名称、计量单位”起头，再补后面的组和组内字段。',
-  c8s7: '沿“全国统一、行业、地方、企业”的顺序回想四个定额名称。',
-};
-
 const tabNames = { all: '全部原文', memory: '背诵内容', blue: '理解内容' };
-const viewNames = { memoryQuest: '闯关地图', quest: '计算闯关', mastery: '闭卷验收', coach: '带背与理解', exam: '考前模拟卷', mistakes: '错题夹', read: '资料原文', math: '计算原题与讲解', search: '搜索原文' };
-const primaryView = { mastery: 'memoryQuest', coach: 'memoryQuest', math: 'quest', search: 'read' };
+const viewNames = { memoryQuest: '闯关地图', quest: '计算闯关', exam: '考前模拟卷', mistakes: '错题夹', read: '资料原文', math: '计算原题与讲解', search: '搜索原文' };
+const primaryView = { math: 'quest', search: 'read' };
 const partText = parts => parts.map(([text]) => text).join('');
 const isVisible = ([text, blue], mode) => text.trim() && (mode === 'all' || blue === (mode === 'blue'));
 const chapterName = chapter => partText(chapter.heading).replace(/^[一二三四五六七八]、/, '').replace(/\s*【[^】]*】\s*$/, '').trim();
@@ -47,7 +25,6 @@ const relevant = (block, mode) => {
 };
 
 const allSections = chapters.flatMap(chapter => chapter.sections.map(section => ({ ...section, chapter })));
-const recallSections = allSections.filter(section => section.blocks.some(block => relevant(block, 'memory')));
 const mathDrafts = new Map();
 const state = { view: 'memoryQuest', chapter: chapters[0].id, filter: 'all', slide: 1, mathMode: 'guided', fromQuest: false };
 
@@ -88,23 +65,16 @@ function sectionBody(section, mode) {
   return section.blocks.filter(block => relevant(block, mode)).map(block => formatBlock(block, mode)).join('');
 }
 
-function masteryPoints(section, mode = 'memory') {
-  const sourceText = parts => partText(parts.filter(([, blue]) => blue === (mode === 'blue')));
-  return section.blocks.filter(block => relevant(block, mode)).flatMap(block => {
-    if (block.kind !== 'table') return [{ text: sourceText(block.runs), html: formatParts(block.runs, mode) }];
+function memoryPoints(section) {
+  const sourceText = parts => partText(parts.filter(([, blue]) => !blue));
+  return section.blocks.filter(block => relevant(block, 'memory')).flatMap(block => {
+    if (block.kind !== 'table') return [{ text: sourceText(block.runs), html: formatParts(block.runs, 'memory') }];
     return block.rows.map(row => {
       const cells = row.map(cell => ({ text: cell.paragraphs.map(sourceText).join('\n'),
-        html: cell.paragraphs.map(parts => formatParts(parts, mode)).join('<br>') })).filter(cell => cell.text.trim());
+        html: cell.paragraphs.map(parts => formatParts(parts, 'memory')).join('<br>') })).filter(cell => cell.text.trim());
       return { text: cells.map(cell => cell.text).join(' '), html: `<span class="memory-table-row">${cells.map(cell => `<span>${cell.html}</span>`).join('')}</span>` };
     }).filter(point => point.text.trim());
   });
-}
-
-function tipFor(section) {
-  const guide = window.MEMORY_COACH[section.id];
-  if (!guide) return '';
-  const tip = tips[section.id] ?? guide.groups[0].method;
-  return `<details class="tip"><summary>背诵技巧</summary><p>${escapeHtml(tip)}</p><button type="button" class="secondary quiet" data-view="coach" data-coach-id="${section.id}">跟背本节</button></details>`;
 }
 
 function tonalType(section) {
@@ -151,8 +121,9 @@ function renderRead() {
   const written = sections.map(section => {
     const { memory, blue } = tonalType(section);
     return `<section class="source-section${!memory && blue ? ' blue-section' : ''}" id="${section.id}" tabindex="-1">
-      <h3>${formatParts(section.heading)}</h3>${sectionBody(section, state.filter)}${memory && state.filter !== 'blue' ? tipFor(section) : ''}
-      ${blue && state.filter === 'blue' ? `<button type="button" class="secondary quiet" data-view="coach" data-coach-id="${section.id}" data-coach-lane="blue">看理解线索</button>` : ''}
+      <h3>${formatParts(section.heading)}</h3>${sectionBody(section, state.filter)}
+      ${memory && state.filter !== 'blue' ? `<button type="button" class="secondary quiet" data-view="memoryQuest" data-memory-section="${section.id}">练本节要点</button>` : ''}
+      ${blue && state.filter !== 'memory' ? `<button type="button" class="secondary quiet" data-view="memoryQuest" data-memory-section="${section.id}" data-memory-lane="blue">练蓝字复述</button>` : ''}
     </section>`;
   }).join('');
   main.innerHTML = `<div class="section-top" id="reading-start" tabindex="-1">
@@ -287,7 +258,7 @@ function renderMath() {
 
 function render() {
   renderNav();
-  ({ memoryQuest: memoryQuest.render, quest: quest.render, mastery: mastery.render, coach: coach.render, exam: exam.render, mistakes: mistakes.render, read: renderRead, math: renderMath, search: renderSearch })[state.view]();
+  ({ memoryQuest: memoryQuest.render, quest: quest.render, exam: exam.render, mistakes: mistakes.render, read: renderRead, math: renderMath, search: renderSearch })[state.view]();
 }
 
 function closeMenu() {
@@ -365,10 +336,6 @@ document.addEventListener('click', event => {
   if (control.hasAttribute('data-study-focus')) { setStudyFocus(!studyFocused()); return; }
   const { view, chapter, filter, jump, result, action, slide } = control.dataset;
   if (view) {
-    if (view === 'coach' && control.dataset.coachId) {
-      memoryQuest.rememberSection(control.dataset.coachId);
-      coach.open(control.dataset.coachId, control.dataset.coachLane, control.hasAttribute('data-coach-continuous'));
-    }
     if (view === 'memoryQuest') {
       if (control.dataset.memoryItem) memoryQuest.retryItem(control.dataset.memoryItem);
       else if (control.dataset.memorySection) memoryQuest.openSection(control.dataset.memorySection, control.dataset.memoryLane);
@@ -443,22 +410,6 @@ menu.addEventListener('click', () => {
 document.querySelector('#rail-scrim').addEventListener('click', () => { closeMenu(); menu.focus(); });
 matchMedia('(max-width: 690px)').addEventListener('change', closeMenu);
 
-main.addEventListener('toggle', event => {
-  if (!event.target.matches('.recall-hints[open]')) return;
-  if (state.view === 'mastery') mastery.noteHint();
-}, true);
-
-main.addEventListener('click', event => {
-  const button = event.target.closest('[data-reveal-word]');
-  if (!button) return;
-  const group = button.closest('.recall-hint-group');
-  const word = group.querySelector('li[hidden]');
-  if (!word) return;
-  word.hidden = false;
-  group.querySelector('[role="status"]').textContent = `提示词 ${word.textContent}`;
-  if (!group.querySelector('li[hidden]')) { button.textContent = '已揭完'; button.disabled = true; }
-});
-
 main.addEventListener('input', event => {
   if (event.target.id === 'math-draft') mathDrafts.set(state.slide, event.target.value);
 });
@@ -495,10 +446,6 @@ const exam = window.createStudyExam({
   wordAnswer: id => sectionBody(allSections.find(section => section.id === id), 'memory'),
 });
 
-const mastery = window.createStudyMastery({
-  main, escape: escapeHtml, sections: recallSections, chapters, pointList: masteryPoints, renderTip: tipFor, readWord: openSection, sound,
-});
-
 const tutor = window.createStudyTutor({
   main, escape: escapeHtml, originalBlocks: index => formatSlideBlocks(slides[index].blocks), showOriginal: solveOriginal, sound,
 });
@@ -507,16 +454,10 @@ const quest = window.createCalculationQuest({
   main, escape: escapeHtml, slides, original: index => formatSlideBlocks(slides[index].blocks), showGuide: openQuestGuide, examExample, sound, mistakes,
 });
 
-const coach = window.createMemoryCoach({
-  main, escape: escapeHtml, sections: allSections, pointsFor: masteryPoints,
-  renderBlue: section => sectionBody(section, 'blue'), readWord: openSection, sound,
-  checkSection: id => { goTo('mastery'); mastery.start(id, true); },
-});
-
 const memoryQuest = window.createMemoryQuest({
-  main, escape: escapeHtml, sections: allSections, pointsFor: masteryPoints,
+  main, escape: escapeHtml, sections: allSections, pointsFor: memoryPoints,
   chapterName, sectionName, renderBlue: section => sectionBody(section, 'blue'), sound,
-  assessment: () => mastery.summary(), calculation: () => quest.summary(), mistakes,
+  calculation: () => quest.summary(), mistakes,
 });
 
 try { setStudyFocus(sessionStorage.getItem(focusKey) === 'on'); }

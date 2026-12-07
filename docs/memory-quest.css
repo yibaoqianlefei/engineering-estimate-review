@@ -33,6 +33,7 @@
 .memory-game .round-actions { margin-top: 12px; }
 .memory-game > .round-nav { margin: 0; }
 .memory-game-progress { display: flex; gap: 6px; }
+.memory-course-progress { width: 100%; height: 7px; }
 .memory-game-progress i { display: block; flex: 1; height: 8px; background: #e5dff0; border-radius: 5px; }
 .memory-game-progress i.current { background: #8463df; }
 .memory-game-progress i.right { background: #3d9774; }

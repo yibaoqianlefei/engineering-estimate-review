@@ -92,7 +92,7 @@ h1, h2, h3, p { margin: 0; }
 .study-focus .rail, .study-focus .sources, .study-focus .topbar .menu,
 .study-focus .topbar .search, .study-focus .topbar .sound-toggle, .study-focus #profile-switch,
 .study-focus .layout > .side-stack,
-.study-focus .coach-buddy, .study-focus .tutor-pet { display: none; }
+.study-focus .tutor-pet { display: none; }
 .study-focus .workspace { margin-left: 0; }
 .study-focus .topbar { background: #fcfffd; border-color: #dfe9e3; }
 .study-focus #breadcrumb { display: block; }
@@ -169,9 +169,6 @@ progress::-moz-progress-bar { background: var(--violet); border-radius: 9px; }
 .side-index { display: grid; gap: 3px; margin-top: 10px; }
 .side-index a { padding: 6px 7px; color: #5c4c73; font-size: .86rem; line-height: 1.5; border-radius: 6px; text-decoration: none; }
 .side-index a:hover { background: #f3edff; color: var(--violet-deep); }
-.tip { border: 1px solid #ede3fb; border-radius: 10px; background: #f8f3fe; padding: 12px 14px; margin-top: 13px; font-size: .89rem; line-height: 1.65; color: #513c68; }
-.tip summary { cursor: pointer; font-weight: 700; color: #654198; }
-.tip p { padding-top: 6px; }
 .legend { display: grid; gap: 11px; }
 .legend > div { display: grid; grid-template-columns: 11px 1fr; align-items: start; gap: 10px; }
 .legend i { width: 9px; height: 9px; border-radius: 2px; background: #42354f; margin-top: 7px; }
