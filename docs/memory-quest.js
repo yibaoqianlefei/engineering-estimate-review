@@ -190,25 +190,6 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     return `<div class="memory-game-source"><h3>原文</h3>${item.points.map(point => `<div class="memory-game-source-line">${point.html}</div>`).join('')}</div>`;
   }
 
-  function checkedWriting(step) {
-    const { item, review, draft, unknown, used } = step;
-    const total = review.points.length;
-    const hits = review.points.filter(point => point.matched).length;
-    const status = unknown ? '已将这道不会的题收入错题夹。' : `识别到 ${hits} / ${total} 个要点${used ? '（用了提示）' : ''}。`;
-    return `<p id="memory-game-feedback" tabindex="-1">${status}</p>
-      ${draft ? `<p class="memory-your-answer"><strong>你的答案</strong><br>${escape(draft)}</p>` : ''}
-      ${unknown ? '' : `<ul class="memory-check-results">${review.points.map(point =>
-        `<li class="${point.matched ? 'matched' : 'missing'}"><strong>${point.matched ? '答到' : '待核对'}</strong> ${escape(point.label)}</li>`).join('')}
-        ${review.conflicts.map(issue => `<li class="conflict"><strong>内容有出入</strong> ${escape(issue)}</li>`).join('')}</ul>`}
-      <details class="memory-check-source" ${unknown ? 'open' : ''}><summary>对照原文</summary>${source(item)}</details>
-      ${unknown ? '' : `<details class="memory-check-adjust"><summary>调整这次核对结果</summary>
-        <fieldset class="memory-point-review"><legend>勾选需要补练的要点</legend>
-          ${review.points.map((point, index) => `<label><input type="checkbox" data-memory-missed="${index}" ${point.matched ? '' : 'checked'}><span>${escape(point.label)}</span></label>`).join('')}
-          ${review.conflicts.map((issue, index) => `<label><input type="checkbox" data-memory-conflict="${index}" checked><span>${escape(issue)}</span></label>`).join('')}</fieldset></details>`}
-      ${mistakes.aid(item.id)}
-      <div class="round-actions">${button('accept-check', unknown ? '看完了，下一题' : '确认并继续', '', 'primary')}</div>`;
-  }
-
   function written(step) {
     const { item, phase, used } = step;
     const group = item.group;
@@ -216,21 +197,29 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
       return `<p>${escape(group.method)}</p>${window.renderDefinitionHints(item.section.id, item.index, escape, true)}
         ${source(item)}<div class="round-actions">${button('cover', '盖住原文，开始作答', '', 'primary')}</div>`;
     }
-    if (phase === 'compare-content') return checkedWriting(step);
+    if (phase === 'compare-content') {
+      const points = window.MEMORY_CHECKPOINTS[item.id];
+      return `<p id="memory-game-feedback" tabindex="-1">对照原文自行判断。意思对即可，编号、顺序和措辞可以不同，题目本身要求顺序时请一起核对。</p>
+        ${step.draft ? `<p class="memory-your-answer"><strong>你的答案</strong><br>${escape(step.draft)}</p>` : ''}
+        ${source(item)}
+        <fieldset class="memory-point-review"><legend>选出这次漏答或答错的要点</legend>
+          ${points.map((point, index) => `<label><input type="checkbox" data-memory-missed="${index}"><span>${escape(point)}</span></label>`).join('')}</fieldset>
+        ${mistakes.aid(item.id)}
+        <div class="round-actions">${button('self-pass', '核心意思答到了', '', 'primary')}${button('self-miss', '有漏项，收入错题夹')}</div>`;
+    }
     if (phase === 'checked') {
-      const result = step.correct ? '本组通过。' : step.missed ? '已收到错题夹。' : '已练过，下次合上提示再答一次。';
+      const result = step.correct ? '自评通过。' : step.missed ? '已收到错题夹。' : '已练过，下次合上提示再答一次。';
       return `<p id="memory-game-feedback" tabindex="-1">${result}</p>
         ${step.missed ? mistakes.aid(item.id) : ''}
         <div class="round-actions">${button('next', '继续', '', 'primary')}
           ${step.missed ? '<button type="button" class="secondary" data-view="mistakes">打开错题夹</button>' : ''}</div>`;
     }
     return `<form class="memory-game-form">
-      <p>用自己的话写要点。标点、空格和编号不影响核对。</p>
+      <p>用自己的话写要点，也可以先口述。答完展开原文自行核对。</p>
       <div class="round-actions">${button('hint', '揭一个提示', used >= group.cues.length ? 'disabled' : '')}</div>
       <p id="memory-game-cues" role="status">${escape(group.cues.slice(0, used).join(' · '))}</p>
       <label>你的答案<textarea data-memory-draft rows="4" maxlength="${draftLimit}" spellcheck="false" autocomplete="off"></textarea></label>
-      <div class="round-actions"><button class="primary" type="submit">智能核对</button>${button('unknown-written', '这题不会')}</div>
-      <p class="memory-check-notice" role="status"></p>
+      <div class="round-actions"><button class="primary" type="submit">对照原文，自行核对</button></div>
     </form>`;
   }
 
@@ -240,11 +229,10 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     if (phase === 'study') return `${original}<div class="round-actions">${button('cover', '盖住原文，开始复述', '', 'primary')}</div>`;
     const question = `<p class="memory-game-question">${escape(item.lesson.prompt)}</p>`;
     if (phase === 'recall') return `${question}<p>用自己的话讲完，尽量说清题目里问的关系或依据。</p>
-      <div class="round-actions">${button('confirm-blue', '讲完了，核对理解', '', 'primary')}${button('unknown-blue', '这题不会')}</div>`;
+      <div class="round-actions">${button('confirm-blue', '讲完了，核对理解', '', 'primary')}</div>`;
     return `${question}<p id="memory-game-feedback" tabindex="-1">${escape(item.lesson.explain)}</p>${original}
       ${mistakes.aid(item.id)}
-      <div class="round-actions">${step.unknown ? button('blue-next', '看完了，下一题', '', 'primary')
-        : button('blue-right', '我讲清楚了', '', 'primary') + button('blue-retry', '还有没讲清的')}</div>`;
+      <div class="round-actions">${button('blue-right', '我讲清楚了', '', 'primary')}${button('blue-retry', '还有没讲清的')}</div>`;
   }
 
   function matching(step) {
@@ -314,11 +302,6 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     if (!event.target.matches('.memory-game-form')) return;
     event.preventDefault();
     const step = round.steps[round.at];
-    if (!window.normalizeStudyAnswer(step.draft)) {
-      main.querySelector('.memory-check-notice').textContent = '先写记得的要点，或者点「这题不会」。';
-      return;
-    }
-    step.review = window.checkStudyMemory(step.item.id, step.draft);
     step.phase = 'compare-content';
     show('#memory-game-feedback', false);
     main.querySelector('#memory-game-feedback')?.scrollIntoView({ block: 'nearest' });
@@ -335,33 +318,18 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     const step = round.steps[round.at];
     if (action === 'cover') { step.phase = 'recall'; show(step.item.kind === 'blue' ? undefined : 'textarea'); }
     if (action === 'hint') { step.used++; show(step.used === step.item.group.cues.length ? 'textarea' : '[data-memory-quest="hint"]', false); }
-    if (action === 'unknown-written' || action === 'unknown-blue') {
-      step.unknown = true;
-      step.missed = true;
-      const written = action === 'unknown-written';
-      const missing = written ? window.MEMORY_CHECKPOINTS[step.item.id] : ['先看懂蓝字，再说出关系或依据'];
-      mistakes.record(mistakeFor(step.item), missing, false, { attemptKind: 'unknown', response: step.draft });
-      step.review = { points: [], conflicts: [] };
-      step.phase = written ? 'compare-content' : 'compare';
-      show('#memory-game-feedback', false);
+    if (action === 'self-pass') {
+      if (!step.used) mistakes.record(mistakeFor(step.item), [], true);
+      finish(step, !step.used);
     }
-    if (action === 'accept-check') {
-      if (step.unknown) { finish(step, false); return; }
-      const missed = [...main.querySelectorAll('[data-memory-missed]:checked')].map(input => step.review.points[Number(input.dataset.memoryMissed)].label);
-      const conflicts = [...main.querySelectorAll('[data-memory-conflict]:checked')].map(input => step.review.conflicts[Number(input.dataset.memoryConflict)]);
-      const missing = [...new Set([...missed, ...conflicts])];
-      step.missed = missing.length > 0;
-      const passed = !step.missed && !step.used;
-      if (step.missed) mistakes.record(mistakeFor(step.item), missing, false, { attemptKind: 'writing', response: step.draft });
-      else if (passed) mistakes.record(mistakeFor(step.item), [], true);
-      finish(step, passed);
+    if (action === 'self-miss') {
+      const points = window.MEMORY_CHECKPOINTS[step.item.id];
+      const selected = [...main.querySelectorAll('[data-memory-missed]:checked')].map(input => points[Number(input.dataset.memoryMissed)]);
+      mistakes.record(mistakeFor(step.item), selected.length ? selected : ['复述一遍完整要点']);
+      step.missed = true;
+      finish(step, false);
     }
     if (action === 'confirm-blue') { step.phase = 'compare'; show('#memory-game-feedback', false); }
-    if (action === 'blue-next') {
-      mark(step.item, false);
-      if (!mistakes.advance(step.item.id, false)) { round.at++; show(); }
-      return;
-    }
     if (action === 'blue-right' || action === 'blue-retry') {
       step.correct = action === 'blue-right'; mark(step.item, step.correct);
       mistakes.record(mistakeFor(step.item), ['复述时再讲清关系或依据'], step.correct);
