@@ -144,6 +144,8 @@
         object(entry) && entry.id === id && ['memory', 'calculation', 'exam'].includes(entry.kind) &&
         ['title', 'category', 'note'].every(field => typeof entry[field] === 'string' && entry[field].length <= 350) &&
         Array.isArray(entry.missing) && entry.missing.length <= 30 && entry.missing.every(label => typeof label === 'string' && label.length <= 350) &&
+        (entry.attemptKind === undefined || ['writing', 'unknown'].includes(entry.attemptKind)) &&
+        (entry.response === undefined || (typeof entry.response === 'string' && entry.response.length <= 2500)) &&
         typeof entry.pending === 'boolean' && typeof entry.pinned === 'boolean' && Number.isInteger(entry.count) && entry.count > 0 &&
         Number.isFinite(Date.parse(entry.last))),
     ];

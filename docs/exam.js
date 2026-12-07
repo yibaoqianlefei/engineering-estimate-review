@@ -55,12 +55,10 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
     return sections.reduce((count, section) => count + section.ids.filter(id => answered(section, id)).length, 0);
   }
 
-  function normalize(text) { return (text ?? '').normalize('NFKC').replace(/\s+/g, '').replace(/[。；、,;，.]+$/, '').toLowerCase(); }
-
   function itemCorrect(section, id, draft = profile.attempt?.answers[id] ?? {}) {
     const item = bank.get(id);
     if (section.id === 'calc') return item.checks.every((check, index) => number(draft[`number${index}`]) === number(check.answer));
-    if (section.id === 'fill') return normalize(draft.text) === normalize(item.answer);
+    if (section.id === 'fill') return window.normalizeStudyAnswer(draft.text) === window.normalizeStudyAnswer(item.answer);
     return item.options[Number(draft.choice)] === item.answer;
   }
 
@@ -73,6 +71,11 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
     if (section.id === 'calc') return bank.get(id).checks
       .filter((check, index) => number(draft[`number${index}`]) !== number(check.answer)).map(check => check.label);
     return ['对照参考答案检查'];
+  }
+
+  function attemptDetails(section, id, draft = profile.attempt?.answers[id] ?? {}) {
+    if (!answered(section, id, draft)) return { attemptKind: 'unknown', response: section.id === 'calc' ? draft.work : draft.text };
+    return section.id === 'fill' ? { attemptKind: 'writing', response: draft.text } : {};
   }
 
   function score() {
@@ -207,7 +210,7 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
         practice.checked = true;
         if (section.id !== 'short') {
           practice.passed = itemCorrect(section, item.id, draft);
-          mistakes.record(record, missingFor(section, item.id, draft), practice.passed);
+          mistakes.record(record, missingFor(section, item.id, draft), practice.passed, attemptDetails(section, item.id, draft));
         }
         redraw('.exam-reference');
         main.querySelector('.exam-reference')?.scrollIntoView({ block: 'nearest' });
@@ -246,7 +249,7 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
     if (action === 'submit' && !profile.attempt.submittedAt) {
       for (const section of sections.filter(entry => entry.id !== 'short')) {
         for (const id of section.ids) {
-          mistakes.record(mistakeItem(section, id), missingFor(section, id), itemCorrect(section, id));
+          mistakes.record(mistakeItem(section, id), missingFor(section, id), itemCorrect(section, id), attemptDetails(section, id));
         }
       }
       profile.attempt.submittedAt = new Date().toISOString();

@@ -16,16 +16,17 @@ window.createStudyMistakes = ({ main, escape, openQuestion, returnToBook }) => {
     catch { storageProblem = true; }
   }
 
-  function record(item, missing, passed = false) {
-    const before = records[item.id];
+  function record(item, missing, passed = false, attempt = {}) {
+    const { id, kind, title, category } = item;
+    const before = records[id];
     if (passed) {
       if (before?.pending) {
-        records[item.id] = { ...before, pending: false };
+        records[id] = { ...before, pending: false };
         save();
       }
     } else {
-      records[item.id] = {
-        ...item, missing, last: new Date().toISOString(), pending: true,
+      records[id] = {
+        id, kind, title, category, ...attempt, missing, last: new Date().toISOString(), pending: true,
         count: (before?.count ?? 0) + 1, pinned: before?.pinned ?? false, note: before?.note ?? '',
       };
       save();
@@ -96,7 +97,7 @@ window.createStudyMistakes = ({ main, escape, openQuestion, returnToBook }) => {
     const finished = round && round.at === round.ids.length;
     main.innerHTML = `<div class="memory-game">
       <header class="card memory-game-plan mistake-head"><h1 id="mistake-title" tabindex="-1">错题夹</h1>
-        <p>先补漏掉的要点。重复做错会累加次数，补练通过后归到「已补过」。</p>
+        <p>收集练写的错漏和不会的题。补练通过后归到「已补过」。</p>
         ${finished ? `<p class="mistake-round-result" role="status">本轮练完 ${round.ids.length} 题 · 通过 ${round.passed} 题 · 待再练 ${round.ids.length - round.passed} 题</p>` : ''}
         <div class="round-actions">
           ${resumable ? `<button type="button" class="primary" data-mistake-round="resume">继续第 ${round.at + 1} 题</button>`
@@ -112,7 +113,9 @@ window.createStudyMistakes = ({ main, escape, openQuestion, returnToBook }) => {
       ${visible.length ? visible.map(entry => `<article class="card memory-game-plan mistake-item">
         <p>${kinds[entry.kind]} · ${escape(entry.category)} · ${entry.pending ? '待补练' : '已补过'} · 记录 ${entry.count} 次</p>
         <h2>${escape(entry.title)}</h2>
+        ${entry.attemptKind ? `<span class="mistake-attempt-tag">${entry.attemptKind === 'unknown' ? '这题不会' : '练写错漏'}</span>` : ''}
         <ul class="mistake-missing">${entry.missing.map(label => `<li>${escape(label)}</li>`).join('')}</ul>
+        ${entry.response ? `<details class="mistake-last-response"><summary>查看上次练写</summary><p>${escape(entry.response)}</p></details>` : ''}
         ${aid(entry.id)}
         <div class="round-actions">${practiceButton(entry)}
           <button type="button" class="secondary" data-mistake-pin="${escape(entry.id)}" aria-pressed="${entry.pinned}">${entry.pinned ? '已标重点' : '标为重点'}</button>

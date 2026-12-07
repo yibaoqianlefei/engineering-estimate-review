@@ -163,29 +163,31 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
           <input type="text" class="number-answer" data-quest-field="${index}" inputmode="decimal" maxlength="40" value="${escape(draft.values[index] ?? '')}"></label>`).join('')}</div>
         <section class="quest-why" aria-label="核对做题理由"><h2>说清为什么</h2>${questions.map((question, index) => `<fieldset><legend>${escape(question.prompt)}</legend>
           ${choiceOptions(question, level.page + draft.seed + index, draft.reasons[index], (text, option, selected) => `<label class="exam-option"><input type="radio" name="quest-why-${index}" data-quest-why="${index}" value="${option}" ${selected ? 'checked' : ''}><span>${escape(text)}</span></label>`)}</fieldset>`).join('')}</section>
-        <div class="round-actions"><button type="button" class="primary" data-quest="grade" ${complete(level, draft) ? '' : 'disabled'}>核对结果和理由</button><span id="quest-completion" role="status">${filled} / ${count} 项已填写</span></div>
+        <div class="round-actions"><button type="button" class="primary" data-quest="grade" ${complete(level, draft) ? '' : 'disabled'}>核对结果和理由</button>
+          <button type="button" class="secondary" data-quest="unknown">这题不会</button><span id="quest-completion" role="status">${filled} / ${count} 项已填写</span></div>
       </section>${warning()}</div>`;
   }
 
-  function grade(level, draft) {
-    if (!complete(level, draft)) return;
-    if (!draft.nextDay && book.levels[level.page]?.passed?.some(date => date < day())) {
+  function grade(level, draft, unknown = false) {
+    if (!unknown && !complete(level, draft)) return;
+    if (!unknown && !draft.nextDay && book.levels[level.page]?.passed?.some(date => date < day())) {
       draft.nextDay = true;
       save();
       redraw('.quest-why fieldset:last-child input');
       return;
     }
     const numbers = level.results.map((value, index) => numberMatches(draft.values[index], value));
-    const reasoning = questionsFor(level, draft).map((question, index) => ({
-      prompt: question.prompt,
-      correct: question.options[draft.reasons[index]].text === question.correct,
-      feedback: question.options[draft.reasons[index]].feedback,
-    }));
-    const pass = numbers.every(Boolean) && reasoning.every(item => item.correct);
-    mistakes.record({ id: 'calc:' + level.page, kind: 'calculation', title: level.title, category: '课件计算题' }, [
+    const reasoning = questionsFor(level, draft).map((question, index) => {
+      const selected = question.options[draft.reasons[index]];
+      return { prompt: question.prompt, correct: selected?.text === question.correct, feedback: selected?.feedback ?? question.why };
+    });
+    const pass = !unknown && numbers.every(Boolean) && reasoning.every(item => item.correct);
+    const missing = [
       ...level.fields.filter((_, index) => !numbers[index]),
       ...reasoning.filter(item => !item.correct).map(item => item.prompt),
-    ], pass);
+    ];
+    mistakes.record({ id: 'calc:' + level.page, kind: 'calculation', title: level.title, category: '课件计算题' },
+      missing.length ? missing : ['从题干重新列式'], pass, unknown ? { attemptKind: 'unknown', response: draft.work } : {});
     if (pass) sound('success');
     const record = book.levels[level.page] ??= { practiced: true, passed: [] };
     if (pass && !record.passed.includes(day())) record.passed = [...record.passed.slice(-1), day()];
@@ -280,7 +282,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
     if (action === 'redo' || action === 'relearn') { open(Number(page), action === 'redo' ? 'verify' : 'learn'); return; }
     const draft = activeDraft();
     const level = byPage.get(draft.page);
-    if (action === 'grade') { grade(level, draft); return; }
+    if (action === 'grade' || action === 'unknown') { grade(level, draft, action === 'unknown'); return; }
     const step = level.practice[draft.step];
     if (action === 'pick') { draft.choice = Number(index); draft.verdict = null; }
     if (action === 'hint') draft.hint = true;
