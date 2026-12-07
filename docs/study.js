@@ -313,13 +313,22 @@ function setStudyFocus(active) {
   try { sessionStorage.setItem(focusKey, active ? 'on' : 'off'); } catch { /* The toggle works until the page is closed. */ }
 }
 
-function goTo(view) {
+function goTo(view, continuous = false) {
+  if (!continuous) mistakes.pause();
   state.view = view;
   search.value = '';
   closeMenu();
   render();
   window.scrollTo(0, 0);
-  main.focus({ preventScroll: true });
+  (continuous ? main.querySelector('h1[tabindex="-1"]') ?? main : main).focus({ preventScroll: true });
+}
+
+function openMistakeQuestion(entry, visit) {
+  if (entry.kind === 'memory' && memoryQuest.retryItem(entry.id, visit)) goTo('memoryQuest', true);
+  else if (entry.kind === 'calculation' && quest.replay(Number(entry.id.split(':')[1]), visit)) goTo('quest', true);
+  else if (entry.kind === 'exam' && exam.replay(entry, visit)) goTo('exam', true);
+  else return false;
+  return true;
 }
 
 function jumpTo(id) {
@@ -458,6 +467,7 @@ function searchText() {
   const updateNav = state.view !== 'search';
   if (!search.value.trim() && !updateNav) { state.view = 'read'; render(); return; }
   if (!search.value.trim()) return;
+  mistakes.pause();
   state.view = 'search';
   if (updateNav) { closeMenu(); renderNav(); window.scrollTo(0, 0); }
   renderSearch();
@@ -477,7 +487,7 @@ document.addEventListener('keydown', event => {
 
 const playStudySound = window.createStudySound();
 const sound = effect => { if (!studyFocused()) playStudySound(effect); };
-const mistakes = window.createStudyMistakes({ main, escape: escapeHtml });
+const mistakes = window.createStudyMistakes({ main, escape: escapeHtml, openQuestion: openMistakeQuestion, returnToBook: () => goTo('mistakes') });
 
 const exam = window.createStudyExam({
   main, escape: escapeHtml, slideQuestion: index => formatSlideBlocks(slides[index].blocks),

@@ -37,14 +37,15 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
   const profile = window.StudyProfiles.get(key) ?? { attempt: null, history: [] };
   const number = window.parseStudyNumber;
   let confirmSubmit = false;
+  let replay = null;
+  const currentReplay = () => replay && mistakes.current(replay.record.id) ? replay : null;
 
   function save() {
     try { window.StudyProfiles.set(key, profile); }
     catch { document.querySelector('.rail-footer').textContent = '当前浏览器无法保存答卷'; }
   }
 
-  function answered(section, id) {
-    const draft = profile.attempt?.answers[id] ?? {};
+  function answered(section, id, draft = profile.attempt?.answers[id] ?? {}) {
     if (section.id === 'calc') return bank.get(id).checks.every((_, index) => (draft[`number${index}`] ?? '').trim());
     if (section.id === 'choice') return draft.choice !== undefined;
     return !!draft.text?.trim();
@@ -56,9 +57,8 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
 
   function normalize(text) { return (text ?? '').normalize('NFKC').replace(/\s+/g, '').replace(/[。；、,;，.]+$/, '').toLowerCase(); }
 
-  function itemCorrect(section, id) {
+  function itemCorrect(section, id, draft = profile.attempt?.answers[id] ?? {}) {
     const item = bank.get(id);
-    const draft = profile.attempt.answers[id] ?? {};
     if (section.id === 'calc') return item.checks.every((check, index) => number(draft[`number${index}`]) === number(check.answer));
     if (section.id === 'fill') return normalize(draft.text) === normalize(item.answer);
     return item.options[Number(draft.choice)] === item.answer;
@@ -66,6 +66,13 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
 
   function mistakeItem(section, id) {
     return { id: `exam:${section.id}:${id}`, kind: 'exam', title: (bank.get(id) ?? short[id]).title, category: `模拟卷 · ${section.title}` };
+  }
+
+  function missingFor(section, id, draft = profile.attempt?.answers[id] ?? {}) {
+    if (!answered(section, id, draft)) return ['本题未作答'];
+    if (section.id === 'calc') return bank.get(id).checks
+      .filter((check, index) => number(draft[`number${index}`]) !== number(check.answer)).map(check => check.label);
+    return ['对照参考答案检查'];
   }
 
   function score() {
@@ -117,11 +124,11 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
       <span>${'ABCD'[i]}. ${escape(item.options[option])}</span></label>`).join('')}</div>`;
   }
 
-  function feedback(item, section, draft) {
+  function feedback(item, section, draft, replaying = false) {
     if (section.id === 'short') return `<section class="exam-reference"><h3>原文参考</h3>${wordAnswer(item.section)}
-      <label class="self-score">本题自评（0–10 分） <input type="number" inputmode="numeric" min="0" max="10" step="1" data-exam-question="${item.id}" data-exam-field="self" value="${escape(draft.self ?? '')}"></label>
-      <button type="button" class="secondary" data-exam="note-short" data-exam-id="${item.id}">把这道简答加入错题夹</button></section>`;
-    const correct = itemCorrect(section, item.id);
+      ${replaying ? '' : `<label class="self-score">本题自评（0–10 分） <input type="number" inputmode="numeric" min="0" max="10" step="1" data-exam-question="${item.id}" data-exam-field="self" value="${escape(draft.self ?? '')}"></label>
+      <button type="button" class="secondary" data-exam="note-short" data-exam-id="${item.id}">把这道简答加入错题夹</button>`}</section>`;
+    const correct = itemCorrect(section, item.id, draft);
     const caption = section.id === 'calc' ? '题干核算与课件原解' : '原文参考';
     const reference = section.id === 'calc' ? `<div class="slide-body">${slideSolution(item.answerPage - 1)}</div>` : `<p class="raw">${escape(item.before)}<strong>${escape(item.answer)}</strong>${escape(item.after)}</p>`;
     return `<section class="exam-reference ${correct ? 'correct-source' : ''}"><h3>${caption}<span>${correct ? '核对一致' : '待复核'}</span></h3>${reference}</section>`;
@@ -155,9 +162,23 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
   }
 
   function render() {
+    const practice = currentReplay();
+    if (practice) { renderReplay(practice); return; }
     if (profile.attempt) answerSheet();
     else intro();
     window.refreshStudyCountdown();
+  }
+
+  function renderReplay({ record, section, item, draft, checked }) {
+    main.innerHTML = `<div class="training-round">${mistakes.header(record.id)}
+      <article class="card work-card exam-question">
+        <span class="tag">模拟卷 · ${section.title}</span><h1 id="exam-title" tabindex="-1">${escape(item.title)}</h1>
+        ${examPrompt(item, section, section.ids.indexOf(item.id), checked, draft)}
+        ${checked ? feedback(item, section, draft, true) : ''}
+        <div class="round-actions">${!checked ? '<button class="primary" type="button" data-exam="replay-check">核对本题</button>'
+          : section.id === 'short' ? '<button class="primary" type="button" data-exam="replay-pass">要点答到了</button><button class="secondary" type="button" data-exam="replay-miss">还有漏项</button>'
+            : '<button class="primary" type="button" data-exam="replay-next">核对完，下一题</button>'}</div>
+      </article></div>`;
   }
 
   function start(section = 'calc') {
@@ -178,6 +199,26 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
     const control = event.target.closest('button[data-exam]');
     if (!control) return;
     const action = control.dataset.exam;
+    const practice = currentReplay();
+    if (practice) {
+      const { record, section, item, draft } = practice;
+      if (action === 'replay-check' && !practice.checked) {
+        practice.checked = true;
+        if (section.id !== 'short') {
+          practice.passed = itemCorrect(section, item.id, draft);
+          mistakes.record(record, missingFor(section, item.id, draft), practice.passed);
+        }
+        redraw('.exam-reference');
+        main.querySelector('.exam-reference')?.scrollIntoView({ block: 'nearest' });
+      } else if (action === 'replay-next' && practice.checked && section.id !== 'short') {
+        mistakes.advance(record.id, practice.passed);
+      } else if (practice.checked && section.id === 'short' && (action === 'replay-pass' || action === 'replay-miss')) {
+        const passed = action === 'replay-pass';
+        mistakes.record(record, ['简答题还有要点待补'], passed);
+        mistakes.advance(record.id, passed);
+      }
+      return;
+    }
     if (action === 'note-short') {
       const id = control.dataset.examId;
       mistakes.record(mistakeItem(sections.find(section => section.id === 'short'), id), ['简答题自评后标记待复练']);
@@ -201,10 +242,7 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
     if (action === 'submit' && !profile.attempt.submittedAt) {
       for (const section of sections.filter(entry => entry.id !== 'short')) {
         for (const id of section.ids) {
-          const missed = !answered(section, id) ? ['本题未作答'] : section.id === 'calc'
-            ? bank.get(id).checks.filter((check, index) => number(profile.attempt.answers[id]?.[`number${index}`]) !== number(check.answer)).map(check => check.label)
-            : ['对照参考答案检查'];
-          mistakes.record(mistakeItem(section, id), missed, itemCorrect(section, id));
+          mistakes.record(mistakeItem(section, id), missingFor(section, id), itemCorrect(section, id));
         }
       }
       profile.attempt.submittedAt = new Date().toISOString();
@@ -223,6 +261,11 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
     const field = event.target;
     const name = field.dataset.examField;
     if (!name || field.readOnly || field.disabled) return;
+    const practice = currentReplay();
+    if (practice) {
+      if (!practice.checked) practice.draft[name] = field.value;
+      return;
+    }
     const draft = profile.attempt.answers[field.dataset.examQuestion] ??= {};
     if (name === 'self') {
       if (field.value === '' || !field.validity.valid) delete draft.self;
@@ -236,7 +279,14 @@ window.createStudyExam = ({ main, escape, slideQuestion, slideSolution, wordAnsw
     save();
   });
 
-  return { render, reviewSection: section => {
+  return { render, replay: (record, visit) => {
+    if (replay?.visit === visit) return true;
+    const [, sectionId, id] = record.id.split(':');
+    const section = sections.find(entry => entry.id === sectionId && entry.ids.includes(id));
+    if (!section) return false;
+    replay = { visit, record, section, item: bank.get(id) ?? short[id], draft: {}, checked: false };
+    return true;
+  }, reviewSection: section => {
     if (profile.attempt && sections.some(entry => entry.id === section)) {
       profile.attempt.section = section;
       confirmSubmit = false;

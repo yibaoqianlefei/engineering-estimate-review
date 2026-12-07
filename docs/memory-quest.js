@@ -165,7 +165,7 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     window.refreshStudyCountdown();
   }
 
-  function begin(lane, { sectionId, chapterId, retry } = {}) {
+  function begin(lane, { sectionId, chapterId, retry, visit } = {}) {
     const pool = lane === 'review' ? due() : banks[lane];
     const selected = pool.filter(item => (!sectionId || item.section.id === sectionId) && (!chapterId || item.section.chapter.id === chapterId));
     const pending = lane === 'course' ? selected.filter(item => !book.records[item.id]?.streak) : [];
@@ -173,7 +173,7 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     if (!items.length) return;
     openChapter = items[0].section.chapter.id;
     showingMap = false;
-    round = { lane, steps: (sectionId || (chapterId && !pending.length) ? items : items.slice(0, 5)).map(item => ({
+    round = { lane, visit, steps: (sectionId || (chapterId && !pending.length) ? items : items.slice(0, 5)).map(item => ({
       item, phase: item.kind !== 'match' && lane !== 'review' && !book.records[item.id] ? 'study' : 'recall',
       used: 0, draft: '', pairs: [], selection: {}, notice: '', rightOrder: item.pairs?.map((_, i) => i) ?? [],
     })), at: 0 };
@@ -263,8 +263,9 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
           ${next ? button('start', '继续本章下一关', 'data-lane="course" data-course-chapter="' + chapterId + '"', 'primary') : ''}
           ${button('map', '回闯关地图')}${round.lane === 'memory' ? '<button class="secondary" type="button" data-view="mastery">去整节闭卷验收</button>' : ''}</div>`;
     };
-    main.innerHTML = `<div class="memory-game"><div class="round-nav">${button('map', '回闯关地图', '', 'secondary quiet')}</div>
-      <div class="memory-game-progress" aria-label="本轮已做 ${round.at} / ${round.steps.length} 组">${progress}</div>
+    const continuous = step && mistakes.current(step.item.id);
+    main.innerHTML = `<div class="memory-game">${continuous ? mistakes.header(step.item.id) : `<div class="round-nav">${button('map', '回闯关地图', '', 'secondary quiet')}</div>
+      <div class="memory-game-progress" aria-label="本轮已做 ${round.at} / ${round.steps.length} 组">${progress}</div>`}
       <article class="card memory-game-work">${step ? `<p class="memory-game-kicker">${routes[round.lane]} · ${round.at + 1}/${round.steps.length} · ${escape(chapterName(step.item.section.chapter))}</p>
         <h1 id="memory-game-title" tabindex="-1">${escape(step.item.title)}</h1>${step.item.kind === 'match' ? matching(step) : step.item.kind === 'blue' ? oral(step) : written(step)}
         ${step.phase === 'checked' && step.correct && book.records[step.item.id] ? `<p class="memory-game-kicker">下次复测 ${book.records[step.item.id].due.slice(5)}（北京时间）</p>` : ''}
@@ -285,6 +286,7 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     if (step.item.kind !== 'match') mark(step.item, correct);
     else { book.matches[step.item.id] = true; save(); }
     if (correct) sound('success');
+    if (mistakes.advance(step.item.id, correct)) return;
     show('#memory-game-feedback', false);
     main.querySelector('#memory-game-feedback')?.scrollIntoView({ block: 'nearest' });
   }
@@ -329,6 +331,7 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
       step.correct = action === 'blue-right'; mark(step.item, step.correct);
       mistakes.record(mistakeFor(step.item), ['复述时再讲清关系或依据'], step.correct);
       if (step.correct) sound('success');
+      if (mistakes.advance(step.item.id, step.correct)) return;
       round.at++; show();
     }
     if (action === 'pair') {
@@ -351,7 +354,13 @@ window.createMemoryQuest = ({ main, escape, sections, pointsFor, chapterName, se
     render,
     showMap: () => { showingMap = true; },
     openSection: (sectionId, lane = 'memory') => begin(lane, { sectionId }),
-    retryItem: id => { const item = course.find(entry => entry.id === id); if (item) begin('review', { retry: [item] }); },
+    retryItem: (id, visit) => {
+      if (visit && round?.visit === visit) { showingMap = false; return true; }
+      const item = course.find(entry => entry.id === id);
+      if (!item) return false;
+      begin('review', { retry: [item], visit });
+      return true;
+    },
     rememberSection: id => { openChapter = sections.find(section => section.id === id)?.chapter.id ?? openChapter; },
   };
 };

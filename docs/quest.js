@@ -16,6 +16,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
   const names = { start: '待练习', learn: '分步练习中', test: '可闭卷', wait: '已首过', review: '待隔日复做', repair: '待补练', pass: '已掌握' };
   let panel = 'map';
   let feedback = null;
+  let replay = null;
   let unavailable = false;
 
   function save() {
@@ -23,7 +24,8 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
     catch { unavailable = true; }
   }
 
-  const activeDraft = () => book.drafts[book.current];
+  const currentReplay = () => replay && mistakes.current('calc:' + replay.draft.page) ? replay : null;
+  const activeDraft = () => currentReplay()?.draft ?? book.drafts[book.current];
 
   function state(level) {
     const record = book.levels[level.page];
@@ -104,7 +106,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
   }
 
   function head(level, description, progress) {
-    return `<div class="round-nav"><button type="button" class="secondary quiet" data-quest="map">回计算闯关</button><span class="round-mode">${escape(description)}</span></div>
+    return `${mistakes.header('calc:' + level.page) || `<div class="round-nav"><button type="button" class="secondary quiet" data-quest="map">回计算闯关</button><span class="round-mode">${escape(description)}</span></div>`}
       ${progress ?? ''}<span class="tag">课件第 ${level.page} 页</span><h1 id="quest-title" tabindex="-1">${escape(level.title)}</h1>`;
   }
 
@@ -188,19 +190,25 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
     const record = book.levels[level.page] ??= { practiced: true, passed: [] };
     if (pass && !record.passed.includes(day())) record.passed = [...record.passed.slice(-1), day()];
     record.lastFailure = !pass;
-    delete book.drafts[level.page];
-    book.current = null;
-    feedback = { page: level.page, pass, numbers, reasoning };
-    panel = 'result';
+    const outcome = { page: level.page, pass, numbers, reasoning };
+    const continuous = currentReplay();
+    if (continuous) continuous.feedback = outcome;
+    else {
+      delete book.drafts[level.page];
+      book.current = null;
+      feedback = outcome;
+      panel = 'result';
+    }
     save();
     redraw('#quest-title', true);
   }
 
-  function result() {
-    const level = byPage.get(feedback.page);
+  function result(outcome = feedback) {
+    const level = byPage.get(outcome.page);
     const earned = state(level);
     const next = nextLevel(level.page);
-    const { pass, numbers, reasoning, repeat } = feedback;
+    const { pass, numbers, reasoning, repeat } = outcome;
+    const continuous = mistakes.header('calc:' + level.page);
     const headline = earned === 'pass' ? '这一类已掌握' : earned === 'wait' ? '原题首次通过' : earned === 'review' ? '到复做时间了' : '把错处补清楚';
     const line = earned === 'pass' ? '两天的独立作答都通过了结果和理由检查。'
       : earned === 'wait' ? '结果和理由都通过。明天再独立做一次，才记为掌握。'
@@ -211,10 +219,11 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
         <p><strong>关键理由</strong> ${reasoning.filter(item => item.correct).length} / ${reasoning.length}</p>
         <ul>${reasoning.map(item => `<li class="${item.correct ? 'right' : 'retry'}"><b>${escape(item.prompt)}</b>${escape(item.feedback)}</li>`).join('')}</ul>
       </div>` : '';
-    main.innerHTML = `<section class="card quest-result quest-screen">
+    main.innerHTML = `<section class="card quest-result quest-screen">${continuous}
       ${pill(earned)}<h1 id="quest-title" tabindex="-1">${headline}</h1><p>${escape(level.title)} · ${line}</p>${notes}
       ${examExample(level.page - 1)}
       <div class="round-actions">
+        ${continuous ? '<button type="button" class="primary" data-quest="replay-next">核对完，下一题</button>' : `
         ${earned === 'review' ? `<button type="button" class="primary" data-quest="redo" data-page="${level.page}">开始隔日复做</button>` : ''}
         ${pass === false ? `<button type="button" class="primary" data-quest="redo" data-page="${level.page}">重做完整原题</button><button type="button" class="secondary" data-quest="relearn" data-page="${level.page}">补练中间步骤</button>` : ''}
         ${pass === false ? '<button type="button" class="secondary" data-view="mistakes">打开错题夹</button>' : ''}
@@ -223,10 +232,17 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
         <button type="button" class="secondary" data-quest="guide" data-page="${level.page}">看老师讲解</button>
         <button type="button" class="secondary" data-quest="principles" data-page="${level.page}">看这一关的公式原理</button>
         <button type="button" class="secondary" data-quest="map">回计算闯关</button>
+        `}
       </div>${warning()}</section>`;
   }
 
   function render() {
+    const continuous = currentReplay();
+    if (continuous) {
+      if (continuous.feedback) result(continuous.feedback);
+      else verification(byPage.get(continuous.draft.page), continuous.draft);
+      return;
+    }
     const draft = activeDraft();
     const level = byPage.get(draft?.page);
     if (panel === 'result' && feedback) result();
@@ -252,6 +268,11 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
     const control = event.target.closest('button[data-quest]');
     if (!control) return;
     const { quest: action, page, index } = control.dataset;
+    if (action === 'replay-next') {
+      const outcome = currentReplay()?.feedback;
+      if (outcome) mistakes.advance('calc:' + outcome.page, outcome.pass);
+      return;
+    }
     if (action === 'open') { open(Number(page)); return; }
     if (action === 'guide' || action === 'principles') { showGuide(Number(page) - 1, action === 'guide' ? 'guided' : 'principles'); return; }
     if (action === 'map') { panel = 'map'; redraw('#quest-title', true); return; }
@@ -281,7 +302,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
       }
       return;
     }
-    save();
+    if (!currentReplay()) save();
     redraw(action === 'pick' ? `[data-quest="pick"][data-index="${index}"]` : '#quest-feedback');
   });
 
@@ -298,7 +319,7 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
     else if (field.dataset.questWhy !== undefined) draft.reasons[Number(field.dataset.questWhy)] = Number(field.value);
     else if (field.dataset.questField !== undefined) draft.values[Number(field.dataset.questField)] = field.value;
     else return;
-    save();
+    if (!currentReplay()) save();
     if (draft.mode === 'verify') {
       const level = byPage.get(draft.page);
       const questions = questionsFor(level, draft);
@@ -315,5 +336,10 @@ window.createCalculationQuest = ({ main, escape, slides, original, showGuide, ex
   });
 
   return { render, retry: page => { if (byPage.has(page)) open(page, book.drafts[page]?.mode === 'verify' ? undefined : 'verify'); },
+    replay: (page, visit) => {
+      if (!byPage.has(page)) return false;
+      if (replay?.visit !== visit) replay = { visit, draft: newDraft(page, 'verify'), feedback: null };
+      return true;
+    },
     summary: () => `${done()} / ${levels.length} 类已掌握` };
 };

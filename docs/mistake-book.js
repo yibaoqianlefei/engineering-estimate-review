@@ -1,6 +1,6 @@
 'use strict';
 
-window.createStudyMistakes = ({ main, escape }) => {
+window.createStudyMistakes = ({ main, escape, openQuestion, returnToBook }) => {
   const key = 'engineering-cost-mistakes-v1';
   const records = window.StudyProfiles.get(key)?.records ?? {};
   const filters = { pending: '待补练', pinned: '重点', passed: '已补过', all: '全部' };
@@ -8,6 +8,8 @@ window.createStudyMistakes = ({ main, escape }) => {
   let filter = 'pending';
   let category = '';
   let storageProblem = false;
+  let round = null;
+  let roundNumber = 0;
 
   function save() {
     try { window.StudyProfiles.set(key, { records }); }
@@ -31,6 +33,42 @@ window.createStudyMistakes = ({ main, escape }) => {
   }
 
   const count = () => Object.values(records).filter(record => record.pending).length;
+  const priority = (a, b) => Number(b.pinned) - Number(a.pinned) || b.count - a.count || b.last.localeCompare(a.last);
+  const current = id => round?.running && round.ids[round.at] === id;
+
+  function openCurrent() {
+    while (round.at < round.ids.length) {
+      const entry = records[round.ids[round.at]];
+      if (entry && openQuestion(entry, `${round.number}:${round.at}`)) return;
+      round.at++;
+    }
+    returnToBook();
+  }
+
+  function start() {
+    const ids = Object.values(records).filter(entry => entry.pending).sort(priority).map(entry => entry.id);
+    if (!ids.length) return;
+    round = { ids, at: 0, passed: 0, running: true, number: ++roundNumber };
+    openCurrent();
+  }
+
+  function advance(id, passed) {
+    if (!current(id)) return false;
+    round.passed += Number(passed);
+    round.at++;
+    openCurrent();
+    return true;
+  }
+
+  function header(id) {
+    if (!current(id)) return '';
+    const entry = records[id];
+    return `<div class="mistake-round-nav">
+      <div><strong>错题连续闯关</strong><span>第 ${round.at + 1} / ${round.ids.length} 题${entry.pinned ? ' · 重点' : ''}</span></div>
+      <button type="button" class="secondary quiet" data-view="mistakes">暂停，回错题夹</button>
+      <progress aria-label="错题连续闯关进度" value="${round.at}" max="${round.ids.length}"></progress>
+    </div>`;
+  }
 
   function practiceButton(record) {
     if (record.kind === 'memory') return `<button type="button" class="primary" data-view="memoryQuest" data-memory-item="${escape(record.id)}">只练这一组</button>`;
@@ -47,11 +85,19 @@ window.createStudyMistakes = ({ main, escape }) => {
     const visible = all.filter(entry => (!category || entry.category === category) &&
       (filter === 'all' || (filter === 'pinned' && entry.pinned) ||
         (filter === 'pending' && entry.pending) || (filter === 'passed' && !entry.pending)))
-      .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.last.localeCompare(a.last));
+      .sort(priority);
     const groups = [...new Set(all.map(entry => entry.category))];
+    const resumable = round && round.at < round.ids.length;
+    const finished = round && round.at === round.ids.length;
     main.innerHTML = `<div class="memory-game">
       <header class="card memory-game-plan mistake-head"><h1 id="mistake-title" tabindex="-1">错题夹</h1>
         <p>先补漏掉的要点。重复做错会累加次数，补练通过后归到「已补过」。</p>
+        ${finished ? `<p class="mistake-round-result" role="status">本轮练完 ${round.ids.length} 题 · 通过 ${round.passed} 题 · 待再练 ${round.ids.length - round.passed} 题</p>` : ''}
+        <div class="round-actions">
+          ${resumable ? `<button type="button" class="primary" data-mistake-round="resume">继续第 ${round.at + 1} 题</button>`
+            : `<button type="button" class="primary" data-mistake-round="start" ${totals.pending ? '' : 'disabled'}>开始连续闯关${totals.pending ? ' · ' + totals.pending + ' 题' : ''}</button>`}
+          <span class="mistake-order-note">全部待补练题。重点优先，其次按出错次数排序。</span>
+        </div>
         <div class="round-actions">
           <div class="tabs" role="group" aria-label="错题状态">${Object.entries(filters).map(([id, label]) =>
             `<button type="button" data-mistake-filter="${id}" aria-pressed="${id === filter}">${label} ${totals[id]}</button>`).join('')}</div>
@@ -74,9 +120,11 @@ window.createStudyMistakes = ({ main, escape }) => {
   }
 
   main.addEventListener('click', event => {
-    const control = event.target.closest('button[data-mistake-filter], button[data-mistake-pin], button[data-mistake-done]');
+    const control = event.target.closest('button[data-mistake-filter], button[data-mistake-pin], button[data-mistake-done], button[data-mistake-round]');
     if (!control) return;
-    const { mistakeFilter, mistakePin, mistakeDone } = control.dataset;
+    const { mistakeFilter, mistakePin, mistakeDone, mistakeRound } = control.dataset;
+    if (mistakeRound === 'start') { start(); return; }
+    if (mistakeRound === 'resume' && round) { round.running = true; openCurrent(); return; }
     if (mistakeFilter) filter = mistakeFilter;
     if (mistakePin) { records[mistakePin].pinned = !records[mistakePin].pinned; save(); }
     if (mistakeDone) record(records[mistakeDone], [], true);
@@ -101,5 +149,5 @@ window.createStudyMistakes = ({ main, escape }) => {
     save();
   });
 
-  return { record, count, render };
+  return { record, count, render, current, header, advance, pause: () => { if (round) round.running = false; } };
 };
